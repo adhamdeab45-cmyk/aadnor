@@ -1,0 +1,17 @@
+ADNOR — الحزمة الكاملة بعد إصلاح تسجيل الدخول
+
+هذه الحزمة تضم الملفات التي أُرسلت في المحادثة، مع إصلاح السماح لنطاق adnor.vip في API وRender.
+
+ما تم تعديله:
+- server.js و src/server.js: إضافة https://adnor.vip و https://www.adnor.vip إلى الأصول المسموحة.
+- render.yaml: تحديث ALLOWED_ORIGINS بالقيم نفسها.
+- بقية ملفات الموقع والصور والتقارير والاختبارات مرفقة كما وصلت.
+
+خطوات النشر:
+1) ارفعي محتويات هذه الحزمة إلى مستودع المشروع الذي يستخدمه Render لخدمة adnor-api، مع وضع server.js في src/server.js كما هو موجود هنا.
+2) في Render افتحي adnor-api ثم Environment، وتحققي أن ALLOWED_ORIGINS يساوي:
+https://aadnor.onrender.com,https://adnor.onrender.com,https://adnor.vip,https://www.adnor.vip
+3) احفظي التغيير وانتظري اكتمال النشر.
+4) افتحي adnor.vip من نافذة خاصة وجربي تسجيل الدخول.
+
+مهم: الحزمة لا تحتوي مفاتيح Firebase السرية؛ تظل محفوظة في إعدادات Render كما هي. لم يتم نشر أي شيء إلى حساب Render.

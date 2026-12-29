@@ -43,7 +43,9 @@ const MANUAL_DEPOSITS_ENABLED = true;
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://aadnor.onrender.com',
-  'https://adnor.onrender.com'
+  'https://adnor.onrender.com',
+  'https://adnor.vip',
+  'https://www.adnor.vip'
 ];
 
 const allowedOrigins = new Set(

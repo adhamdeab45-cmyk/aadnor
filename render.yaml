@@ -11,6 +11,6 @@ services:
       - key: FIREBASE_DATABASE_URL
         value: https://adhamnnn-8a4d2-default-rtdb.firebaseio.com
       - key: ALLOWED_ORIGINS
-        value: https://aadnor.onrender.com,https://adnor.onrender.com
+        value: https://aadnor.onrender.com,https://adnor.onrender.com,https://adnor.vip,https://www.adnor.vip
       - key: ADN_ENERGY_ADS_LIVE
         value: false

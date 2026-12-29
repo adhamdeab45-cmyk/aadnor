@@ -1,10 +1,12 @@
 {
-  "build": "V242-PRIMARY-FIREBASE-ADMIN-AUTH",
-  "version": "2.4.2",
+  "version": "2.2.7",
+  "build": "V227-REFERRAL-BOTH-PARTY-FINAL-FIX",
   "changes": [
-    "Firebase Auth and Realtime Database use the primary ADNOR project",
-    "Legacy Google accounts can keep signing in and link a password to the same account",
-    "Restored admin access for adhamdeab45@gmail.com in app and API configuration",
-    "Service worker cache bumped to refresh login and admin files"
+    "the new user and the referral owner each receive the configured reward on the linked financial account",
+    "Firebase provisional-null referral transactions use a verified root fallback instead of failing silently",
+    "a partial legacy referredBy state with no reward record is repaired safely once",
+    "the same user and code retry is idempotent and cannot pay either party twice",
+    "both signed-in accounts refresh their displayed balance immediately through an auth-UID marker",
+    "default unsaved referral rewards are 1 USD bonus for each party while explicit admin values remain respected"
   ]
 }

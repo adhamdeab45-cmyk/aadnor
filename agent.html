@@ -53,14 +53,14 @@
   const VERSION = 'ADNOR_AGENT_SECURE_API_V192';
   const API_BASE = 'https://adnor-api.onrender.com';
   const firebaseConfig = {
-    apiKey: 'AIzaSyDNZLwD6hmoE5_BkHCfN3C4iHfvqgDFR0Y',
-    authDomain: 'adnor-global.firebaseapp.com',
-    databaseURL: 'https://adnor-global-default-rtdb.firebaseio.com',
-    projectId: 'adnor-global',
-    storageBucket: 'adnor-global.firebasestorage.app',
-    messagingSenderId: '147134022877',
-    appId: '1:147134022877:web:a95d91ee0bb36772410734',
-    measurementId: 'G-4WXZ89WBLG'
+    apiKey: 'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',
+    authDomain: 'adhamnnn-8a4d2.firebaseapp.com',
+    databaseURL: 'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',
+    projectId: 'adhamnnn-8a4d2',
+    storageBucket: 'adhamnnn-8a4d2.firebasestorage.app',
+    messagingSenderId: '812431761704',
+    appId: '1:812431761704:web:2b85a0532574cc4378301d',
+    measurementId: 'G-59WKJBRDG8'
   };
 
   const app = initializeApp(firebaseConfig);
@@ -348,8 +348,9 @@
       await loadDashboard();
     } catch (error) {
       console.error('AGENT_SERVER_AUTH_FAILED', error);
-      showAuthenticated(true);
-      setStatus('rechargeStatus', readableError(error) + ' — بقيت مسجل الدخول؛ أعد المحاولة بعد قليل.', 'bad');
+      await signOut(auth).catch(() => null);
+      showAuthenticated(false);
+      setStatus('loginStatus', readableError(error), 'bad');
     }
   });
 

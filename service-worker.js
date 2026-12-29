@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='adnor-v227-referral-both-party-final-fix-1';
+const CACHE='adnor-v239-password-session-1';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
-  '/favicon.svg', '/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',
+  '/favicon.svg', '/assets/icons/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',
   '/assets/icons/icon-96.png','/assets/icons/icon-192.png','/assets/icons/icon-512.png','/assets/icons/icon-maskable-512.png',
   '/install-app.js'
 ];
@@ -29,3 +29,5 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return res;})));
 });
 self.addEventListener('message',event=>{if(event.data==='SKIP_WAITING') self.skipWaiting();});
+
+

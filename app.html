@@ -2016,7 +2016,7 @@ function setCurrentPrize(type){
     import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 
     const firebaseConfig={apiKey:"AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g",authDomain:"adhamnnn-8a4d2.firebaseapp.com",databaseURL:"https://adhamnnn-8a4d2-default-rtdb.firebaseio.com",projectId:"adhamnnn-8a4d2",storageBucket:"adhamnnn-8a4d2.firebasestorage.app",messagingSenderId:"812431761704",appId:"1:812431761704:web:2b85a0532574cc4378301d",measurementId:"G-59WKJBRDG8"};
-    const ADMIN_EMAILS=['adnorkn@gmail.com','adhamdeab2@gmail.com'];
+    const ADMIN_EMAILS=['adnorkn@gmail.com','adhamdeab2@gmail.com','adhamdeab45@gmail.com'];
     // ADNOR V157 ADMIN EMAIL LOCK: لا نعتمد على isAdmin من قاعدة البيانات؛ الأدمن فقط بالإيميلات الرسمية.
     const ADMIN_EMAIL=ADMIN_EMAILS[0];
     let TICKET_PRICE=1;
@@ -2280,6 +2280,10 @@ function setCurrentPrize(type){
       
       
       
+      if(code.includes('auth/email-already-in-use'))return 'هذا البريد مسجل مسبقًا. إذا كان حسابك عبر Google، سجّل دخولك بزر Google ثم اربط كلمة مرور من إعدادات الحساب.';
+      if(code.includes('auth/operation-not-allowed'))return 'طريقة تسجيل البريد وكلمة المرور غير مفعّلة في إعدادات Firebase لهذا المشروع.';
+      if(code.includes('auth/weak-password'))return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+      if(code.includes('auth/invalid-email'))return 'صيغة البريد الإلكتروني غير صحيحة.';
       if(code.includes('auth/network-request-failed'))return 'مشكلة اتصال بالإنترنت أو حظر من المتصفح.';
       if(code.includes('auth/cancelled-popup-request'))return 'تم إلغاء محاولة دخول سابقة. جرّب مرة ثانية.';
       return code || 'خطأ غير معروف في تسجيل الدخول';
@@ -6824,5 +6828,6 @@ onValue(ref(db,'public_site/config'),s=>apply(s.val()||{}));
 </script>
 </body>
 </html>
+
 
 

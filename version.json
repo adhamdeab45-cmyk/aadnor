@@ -1,8 +1,10 @@
 {
-  "build": "V241-PRIMARY-FIREBASE-AUTH",
-  "version": "2.4.1",
+  "build": "V242-PRIMARY-FIREBASE-ADMIN-AUTH",
+  "version": "2.4.2",
   "changes": [
-    "Firebase Auth and Realtime Database now use the primary ADNOR project",
-    "Service worker cache bumped to refresh login files"
+    "Firebase Auth and Realtime Database use the primary ADNOR project",
+    "Legacy Google accounts can keep signing in and link a password to the same account",
+    "Restored admin access for adhamdeab45@gmail.com in app and API configuration",
+    "Service worker cache bumped to refresh login and admin files"
   ]
 }

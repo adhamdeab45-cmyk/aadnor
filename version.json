@@ -1,9 +1,11 @@
 {
+  "build": "V240-AUTH-TRANSITION",
+  "version": "2.4.0",
   "changes": [
-    "email and password sign-in for users and admin",
-    "local Firebase sessions retained across app updates",
-    "temporary API verification errors no longer sign users out"
-  ],
-  "build": "V239-PASSWORD-SESSION",
-  "version": "2.3.9"
+    "email and password are primary sign-in",
+    "legacy Google sign-in remains temporarily for existing accounts",
+    "legacy users can add a password without creating a second account",
+    "admin can request a password-reset email from the user profile",
+    "sessions persist and temporary API failures do not sign users out"
+  ]
 }

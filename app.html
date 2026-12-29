@@ -1378,6 +1378,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <button class="gold-btn big" id="continueBtn" type="button">تسجيل الدخول</button>
 <button class="btn" id="signupBtn" type="button">إنشاء حساب جديد</button>
 <button class="btn" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
+<button class="btn" id="legacyGoogleBtn" type="button">دخول مؤقت للحسابات القديمة عبر Google</button>
 <div aria-live="polite" class="adnor-server-auth-status" id="serverAuthStatus"></div>
 <div class="secure"><div class="shield">🛡️</div><div><h3>ADNOR Secure</h3><p>جميع البيانات والأرصدة محفوظة داخل نظام ADNOR الآمن.</p></div><div class="lock">🔒</div></div>
 </section>
@@ -1456,6 +1457,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <button class="danger" id="v158SettingsLogoutBtn" type="button">تسجيل الخروج</button>
 </div>
 <p class="hint" id="v101SettingsHint" style="margin-top:10px">الإعدادات محفوظة على جهازك وداخل حسابك عندما تكون مسجّل الدخول.</p>
+</section>
+<section class="settings-card-v101" id="legacyPasswordMigration" style="display:none">
+<h3>تفعيل الدخول بالبريد وكلمة المرور</h3>
+<p>للحساب القديم المسجل عبر Google: أضف كلمة مرور لحسابك الحالي. سيبقى حسابك ورصيدك كما هما.</p>
+<div class="field-wrap"><label for="migrationPassword">كلمة مرور جديدة</label><div class="field"><span class="ico">🔒</span><input id="migrationPassword" type="password" minlength="6" autocomplete="new-password" placeholder="6 أحرف أو أكثر"/></div></div>
+<button class="gold" id="linkPasswordBtn" type="button">ربط كلمة المرور بهذا الحساب</button>
+<p class="hint">بعد نجاح الربط، تقدر تدخل بالبريد وكلمة المرور؛ ما في حاجة لإنشاء حساب ثاني.</p>
 </section>
 </div>
 </div>
@@ -2002,7 +2010,7 @@ function setCurrentPrize(type){
 </script>
 <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-    import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, EmailAuthProvider, linkWithCredential } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
     import { getDatabase, ref, set, update, get, onValue, push, increment, runTransaction, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
     import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js';
     import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
@@ -2175,7 +2183,7 @@ function setCurrentPrize(type){
     function drawTicketStatusClass(t){const label=drawTicketStatusLabel(t);if(label==='فائزة')return 'win';if(label==='بانتظار النشر')return 'wait';if(label==='منتهية')return 'bad';return ''}
     function renderUserTicketHistory(val){currentUserTickets=val||currentUserTickets||{};const all=Object.values(currentUserTickets||{}).sort((a,b)=>(b.createdAt||b.movedAt||0)-(a.createdAt||a.movedAt||0));const activeList=all.filter(t=>t.status==='active');const active=activeList.length;const won=all.filter(t=>t.status==='winner').length;setText('myTicketsTotalText',all.length);setText('myTicketsActiveText',active);setText('myTicketsWonText',won);setText('ticketsCountText',active?('لديك '+active+' تذكرة نشطة'):(all.length?'لا توجد تذاكر نشطة':'لا توجد تذاكر بعد'));setText('activeTicketsText',active);setText('homeTicketsText',all.length);const lbox=$('lotteryActiveTicketsList');if(lbox){if(!activeList.length){lbox.innerHTML='<div class="v61-mini-empty">لا توجد تذاكر نشطة بعد</div>'}else{lbox.innerHTML=activeList.slice(0,8).map(t=>'<div class="v61-mini-ticket"><i>🎟️</i><b>'+escapeHtml(t.number||'')+'</b><span>'+escapeHtml(t.drawLabel||drawLabel(t.drawType))+'</span></div>').join('')}}const box=$('myTicketsList');if(!box)return;let list=all;if(currentTicketFilter!=='all')list=all.filter(t=>t.status===currentTicketFilter);if(!list.length){box.innerHTML='<div class="draw-item"><div class="medal">🎟️</div><div><h4>لا توجد تذاكر في هذا القسم</h4><p>استخدم الفلتر الآخر أو اشترِ تذكرة جديدة.</p></div><strong>0</strong></div>';return}box.innerHTML=list.slice(0,80).map(t=>{const cls=drawTicketStatusClass(t);const status=drawTicketStatusLabel(t);const detail=(t.status==='moved'&&t.movedTo)?('انتقلت إلى '+drawLabel(t.movedTo)):(t.status==='winner'?'ربحت '+drawLabel(t.drawType):'محفوظة في '+(t.drawLabel||drawLabel(t.drawType)));return '<div class="draw-item"><div class="medal">🎟️</div><div><h4>رقم '+escapeHtml(t.number||'')+' <span class="ticket-mini '+cls+'">'+status+'</span></h4><p>'+escapeHtml(detail)+'<br>النوع: '+escapeHtml(t.drawLabel||drawLabel(t.drawType))+' — السعر: '+money(t.price||0)+'<br>الوقت: '+new Date(t.createdAt||t.movedAt||Date.now()).toLocaleString(undefined)+'</p></div><strong>'+escapeHtml(t.number||'')+'</strong></div>'}).join('')}
 
-    const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),storage=getStorage(app),cloudFns=getFunctions(app);
+    const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),storage=getStorage(app),provider=new GoogleAuthProvider(),cloudFns=getFunctions(app);provider.setCustomParameters({prompt:'select_account'});
 
     const ADNOR_VERSION='ADNOR';
     window.ADNOR_VERSION=ADNOR_VERSION;
@@ -2736,14 +2744,17 @@ function setCurrentPrize(type){
         toast('تعذر تسجيل الدخول: '+adnorAuthMessage(e));
       }finally{button.disabled=false}
     }
-    $('continueBtn').onclick=doEmailAuth;
+    $('legacyGoogleBtn').onclick=async()=>{try{adnorMarkLoginAttempt();await adnorAuthPersistenceReady;capturePendingReferralCode();await signInWithPopup(auth,provider);adnorClearLoginAttempt();toast('تم تسجيل الدخول بالحساب القديم')}catch(e){const code=String(e?.code||'');if(code.includes('popup-blocked')||code.includes('cancelled-popup-request')||code.includes('operation-not-supported-in-this-environment')){try{await signInWithRedirect(auth,provider);return}catch(redirectError){e=redirectError}}adnorClearLoginAttempt();toast('تعذر دخول الحساب القديم: '+adnorAuthMessage(e))}};
+    function renderLegacyPasswordMigration(user){const box=$('legacyPasswordMigration');if(!box)return;const providers=user?.providerData||[];const hasGoogle=providers.some(p=>p.providerId==='google.com');const hasPassword=providers.some(p=>p.providerId==='password');box.style.display=hasGoogle&&!hasPassword?'block':'none'}
+    $('linkPasswordBtn').onclick=async()=>{const user=auth.currentUser,password=$('migrationPassword').value;if(!user?.email)return toast('تعذر قراءة بريد الحساب القديم.');if(password.length<6)return toast('اكتب كلمة مرور من 6 أحرف على الأقل.');try{const credential=EmailAuthProvider.credential(user.email,password);await linkWithCredential(user,credential);await user.reload();$('migrationPassword').value='';renderLegacyPasswordMigration(user);toast('تم ربط كلمة المرور بنفس الحساب.');}catch(e){toast(e?.code==='auth/credential-already-in-use'?'هذا البريد مرتبط بحساب آخر. تواصل مع الدعم قبل المحاولة مرة ثانية.':e?.message||'تعذر ربط كلمة المرور. أعد تسجيل الدخول ثم حاول.')}};
+        $('continueBtn').onclick=doEmailAuth;
     $('signupBtn').onclick=()=>adnorSetEmailAuthMode(adnorEmailAuthMode==='signup'?'login':'signup');
     $('forgotPasswordBtn').onclick=async()=>{
       const email=$('loginEmail').value.trim().toLowerCase();
       if(!email){toast('اكتب بريدك الإلكتروني أولاً.');return}
       try{await sendPasswordResetEmail(auth,email);toast('إذا كان البريد مسجلاً، ستصلك رسالة إعادة تعيين كلمة المرور.')}catch(e){toast('تعذر إرسال رسالة إعادة التعيين: '+adnorAuthMessage(e))}
     };
-    adnorAuthPersistenceReady.finally(()=>{adnorRedirectChecked=true});
+    (async()=>{try{await adnorAuthPersistenceReady;const result=await getRedirectResult(auth);if(result?.user)adnorClearLoginAttempt()}catch(e){console.warn('legacy Google redirect failed',e)}finally{adnorRedirectChecked=true}})();
 
 
     /* ADNOR V101 - User Settings Center */
@@ -2879,10 +2890,12 @@ function setCurrentPrize(type){
       if(adnorNullAuthTimer){clearTimeout(adnorNullAuthTimer);adnorNullAuthTimer=null;}
       currentUser=user;
       if(user){
+        renderLegacyPasswordMigration(user);
         adnorClearLoginAttempt();
         adnorStartPresence(user);
         adnorHandleAuthenticatedUser(user);
       }else{
+        renderLegacyPasswordMigration(null);
         adnorServerVerifiedUid='';
         adnorServerAuthUser=null;
         window.ADNOR_SERVER_AUTH={verified:false};

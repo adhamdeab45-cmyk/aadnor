@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='adnor-v239-password-session-1';
+const CACHE='adnor-v240-auth-transition-1';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
   '/favicon.svg', '/assets/icons/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',
@@ -29,5 +29,6 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return res;})));
 });
 self.addEventListener('message',event=>{if(event.data==='SKIP_WAITING') self.skipWaiting();});
+
 
 

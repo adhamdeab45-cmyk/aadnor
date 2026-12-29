@@ -132,7 +132,7 @@
     import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
     import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updateProfile} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
     import {getDatabase,ref,get,onValue} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
-    const firebaseConfig={apiKey:'AIzaSyDNZLwD6hmoE5_BkHCfN3C4iHfvqgDFR0Y',authDomain:'adnor-global.firebaseapp.com',databaseURL:'https://adnor-global-default-rtdb.firebaseio.com',projectId:'adnor-global',storageBucket:'adnor-global.firebasestorage.app',messagingSenderId:'147134022877',appId:'1:147134022877:web:a95d91ee0bb36772410734'};
+    const firebaseConfig={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
     const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
     setPersistence(auth,browserLocalPersistence).catch(()=>{});
     const api='https://adnor-api.onrender.com';let currentUser=null,pendingSection='home',publicData={};
@@ -229,7 +229,7 @@
 <script id="adnor-v196-public-energy-js" type="module">
   import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
   import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
-  const cfg={apiKey:'AIzaSyDNZLwD6hmoE5_BkHCfN3C4iHfvqgDFR0Y',authDomain:'adnor-global.firebaseapp.com',databaseURL:'https://adnor-global-default-rtdb.firebaseio.com',projectId:'adnor-global',storageBucket:'adnor-global.firebasestorage.app',messagingSenderId:'147134022877',appId:'1:147134022877:web:a95d91ee0bb36772410734'};
+  const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
   const fb=getApps().length?getApp():initializeApp(cfg),db=getDatabase(fb),$=id=>document.getElementById(id);
   onValue(ref(db,'public_site/config/energy'),snap=>{const c=snap.val()||{};const section=$('energy');if(section)section.style.display=c.showPublic===false?'none':'';if($('publicEnergyTitle'))$('publicEnergyTitle').textContent=c.title||'طاقة يومية داخل عالم ADNOR';if($('publicEnergySubtitle'))$('publicEnergySubtitle').textContent=c.subtitle||'شاهد إعلان مكافأة اختياريًا لتشغيل جلسة ADN Energy لمدة 24 ساعة.';if($('publicEnergyRoadmap2026'))$('publicEnergyRoadmap2026').textContent=c.roadmap2026||'إطلاق نظام النقاط الداخلية.';if($('publicEnergyRoadmap2027'))$('publicEnergyRoadmap2027').textContent=c.roadmap2027||'توسيع المزايا داخل ADNOR.';if($('publicEnergyRoadmap2028'))$('publicEnergyRoadmap2028').textContent=c.roadmap2028||'دراسة استخدامات جديدة وفق القوانين.';});
 </script>

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='adnor-v240-auth-transition-1';
+const CACHE='adnor-v241-primary-firebase-1';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
   '/favicon.svg', '/assets/icons/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',

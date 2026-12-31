@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='adnor-hide-lottery-board-v1';
+const CACHE='adnor-hide-both-boards-v1';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
   '/favicon.svg', '/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',

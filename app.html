@@ -1452,7 +1452,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="settings-actions-v101">
 <button class="gold" id="v101SaveSettingsBtn" type="button">حفظ الإعدادات</button>
 <button class="dark" id="v101OpenAccountBtn" type="button">فتح حسابي</button>
-<button class="danger" id="v158SettingsLogoutBtn" type="button">تسجيل الخروج</button>
 </div>
 <p class="hint" id="v101SettingsHint" style="margin-top:10px">الإعدادات محفوظة على جهازك وداخل حسابك عندما تكون مسجّل الدخول.</p>
 </section>
@@ -1871,7 +1870,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <button class="gold-btn" id="saveDisplayNameBtn" style="margin-top:10px">حفظ الاسم</button>
 <div class="account-actions-row">
 <button class="copy-btn" id="copyRefLinkTopBtn">نسخ رابط الدعوة</button>
-<button class="account-danger-btn" id="logoutAccountBtn">تسجيل الخروج</button>
 </div>
 <div class="admin-lock-note">يتم حفظ الاسم في حسابك ويظهر في التذاكر، الدعم، والإيداع والسحب.</div>
 </section>
@@ -6307,7 +6305,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
       <button class="drawer-link v52-secondary hidden" id="${'drawer'+'AdminBtn'}" data-v139-page="admin" type="button"><span>🛡️ لوحة الأدمن</span><span>›</span></button>
       <button class="drawer-link" id="${'drawer'+'LogoutBtn'}" type="button"><span>🚪 تسجيل الخروج</span><span>›</span></button>`;
     qa('[data-v139-page]',menu).forEach(btn=>btn.onclick=()=>go(btn.dataset.v139Page));
-    q('#drawerLogoutBtn')?.addEventListener('click',async()=>{closeDrawer();try{await signOut(getAuth())}catch(e){location.reload()}});
+    q('#drawerLogoutBtn')?.addEventListener('click',async()=>{closeDrawer();if(typeof window.v136Logout==='function'){await window.v136Logout();return;}try{await signOut(getAuth())}catch(e){location.reload()}});
   }
   function keepReferralsInsideAccount(){
     const account=q('#page-account'); if(!account) return;
@@ -6406,26 +6404,6 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
       supportBtn.onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}hardShowPage('support');return false;};
     }
   }
-  function ensureSettingsLogout(){
-    const actions=q('#page-settings .settings-actions-v101');
-    if(actions && !q('#v158SettingsLogoutBtn')){
-      const b=document.createElement('button');
-      b.className='danger';
-      b.setAttribute('id','v158Settings'+'LogoutBtn');
-      b.type='button';
-      b.textContent='تسجيل الخروج';
-      actions.appendChild(b);
-    }
-    const b=q('#v158SettingsLogoutBtn');
-    if(b && b.dataset.v158Bound!=='1'){
-      b.dataset.v158Bound='1';
-      b.addEventListener('click',function(){
-        const drawerLogout=q('#drawerLogoutBtn');
-        if(drawerLogout) drawerLogout.click();
-        else location.reload();
-      });
-    }
-  }
   function fixSettingsButton(){
     const openAcc=q('#v101OpenAccountBtn');
     if(openAcc && openAcc.dataset.v158Bound!=='1'){
@@ -6433,7 +6411,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
       openAcc.addEventListener('click',function(ev){ev.preventDefault();hardShowPage('account')});
     }
   }
-  function install(){bindDrawerHard();ensureSettingsLogout();fixSettingsButton();}
+  function install(){bindDrawerHard();fixSettingsButton();}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',install); else install();
   [300,900,1600,2800,4500].forEach(t=>setTimeout(install,t));
   window.ADNOR_V158_SHOW_PAGE=hardShowPage;

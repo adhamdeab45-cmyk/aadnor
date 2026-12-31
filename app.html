@@ -1560,6 +1560,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 </section>
 </div>
 <div class="page v63-lottery-page" id="page-lottery">
+<div data-adnor-leaderboard="lottery"></div>
 <nav aria-label="أنواع السحب" class="tabs v63-tabs">
 <button class="tab active" data-draw="daily">اليومي 💎</button>
 <button class="tab" data-draw="weekly">الأسبوعي 💎</button>
@@ -1774,6 +1775,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 </div>
 <div class="page" id="page-games">
 <div id="gamesHomePanel">
+<div data-adnor-leaderboard="games"></div>
 <section class="jackpot games-hero-clean"><div class="label">صالة الألعاب الملكية</div><div class="amount">10,000x</div><div class="drawname">عجلة الحظ الملكية — تحكم كامل ونتيجة آمنة من السيرفر</div></section>
 <div class="game-grid games-two-only">
 <section class="game-card games-choice-card"><div class="game-icon">🎡</div><div><h3>عجلة الحظ الملكية</h3><p>افتح العجلة لحالها، اختر الرهان، وشاهد النتيجة مباشرة. الرصيد يظهر داخل اللعبة.</p><button class="dark-btn" id="openWheelBtn">افتح العجلة</button></div></section>
@@ -6840,5 +6842,6 @@ const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:(location
 function apply(c={}){const brand=c.brandName||'ADNOR GLOBAL',short=c.brandShort||'ADNOR',tag=c.brandTagline||'GLOBAL DIGITAL PLATFORM';document.title=brand+' | تطبيق الأعضاء';document.querySelectorAll('.v195-desktop-logo b').forEach(e=>e.textContent=short);document.querySelectorAll('.v195-desktop-logo span').forEach(e=>e.textContent=tag);const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local';const row=document.querySelector('#v195NextDrawName')?.parentElement?.querySelector('small');if(row){const d=c.dailyNextDraw?new Date(c.dailyNextDraw):null;if(d&&!Number.isNaN(d.getTime()))row.textContent='UTC '+d.toLocaleString('en-GB',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+' • محلي '+d.toLocaleString(undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});else row.textContent=(c.dailyDrawTime||'20:00 UTC')+' • '+zone}document.getElementById('adnorGlobalBadge')?.remove()}
 onValue(ref(db,'public_site/config'),s=>apply(s.val()||{}));
 </script>
+<script src="leaderboard-widget.js" defer></script>
 </body>
 </html>

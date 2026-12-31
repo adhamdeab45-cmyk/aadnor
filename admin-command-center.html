@@ -72,6 +72,7 @@
 <p style="color:var(--muted);font-size:12px;line-height:1.7;margin:12px 0 0">الدخول الإداري عبر Google فقط. لا توجد لوحة قديمة أو كلمة مرور منفصلة.</p>
 </div>
 <p id="loginStatus">يسمح فقط للحسابات الإدارية المعتمدة.</p>
+<button class="btn blue hidden" id="retryAdminLogin" type="button">إعادة محاولة الاتصال</button>
 </div>
 </div>
 <div class="shell hidden" id="appShell">
@@ -109,7 +110,7 @@
 <div class="top-spacer"></div>
 <div class="top-actions">
 <select class="input" id="rangeSelect" style="width:auto;min-height:42px"><option value="today">آخر 24 ساعة</option><option value="7d">7 أيام</option><option value="30d">30 يوم</option><option value="90d">90 يوم</option></select>
-<button class="btn blue" id="refreshBtn">↻ <span>تحديث</span></button>
+<button class="btn blue" id="refreshBtn" type="button" title="إعادة تحميل لوحة الأدمن فقط">↻ <span>تحديث الأدمن</span></button>
 <button class="btn" id="exportBtn">⇩ <span>تصدير</span></button>
 </div>
 </header>
@@ -273,7 +274,7 @@ const firebaseConfig={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomai
 const API='https://adnor-api.onrender.com';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),googleProvider=new GoogleAuthProvider();
 googleProvider.setCustomParameters({prompt:'select_account'});
-await setPersistence(auth,browserLocalPersistence);
+try{await setPersistence(auth,browserLocalPersistence)}catch(e){console.warn("Admin session persistence unavailable",e?.code||e?.message)}
 const $=id=>document.getElementById(id), money=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const exPrice=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:6,maximumFractionDigits:6}),exQty=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:4}),exRid=p=>p+'_'+Date.now()+'_'+crypto.getRandomValues(new Uint32Array(2)).join('_');
@@ -287,7 +288,7 @@ let exchangeSettingsDirty=false,exchangeSettingsSaving=false,exchangeSettingsLoa
 
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3300)}
 function loading(on){$('loading').classList.toggle('show',!!on)}
-async function api(path,options={}){const user=auth.currentUser;if(!user)throw new Error('سجل الدخول أولاً');const token=await user.getIdToken();const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})},cache:'no-store'});let data={};try{data=await res.json()}catch{}if(!res.ok||data.ok===false)throw new Error(data.message||data.error||'تعذر تنفيذ الطلب');return data}
+async function api(path,options={}){const user=auth.currentUser;if(!user)throw new Error('سجل الدخول أولاً');const token=await user.getIdToken();const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})},cache:'no-store'});let data={};try{data=await res.json()}catch{}if(!res.ok||data.ok===false)throw Object.assign(new Error(data.message||data.error||'تعذر تنفيذ الطلب'),{status:res.status});return data}
 function showPage(page){currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+page));document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.page===page));const map={dashboard:['لوحة القيادة','صورة حقيقية عن المنصة الآن'],live:['النشاط المباشر','متابعة كل العمليات الحديثة'],users:['المستخدمون 360°','بحث وإدارة الحسابات'],finance:['الإيداع والسحب','مركز القرارات المالية'],lottery:['السحوبات والنتائج','تحكم كامل باليانصيب'],games:['الألعاب والعجلة','مراقبة وتشغيل الألعاب'],exchange:['الاستثمار والبورصة','إدارة ADN Exchange من داخل مركز الإدارة'],agents:['الوكلاء والشحن','إدارة الوكلاء ورصيدهم'],referrals:['الدعوات والأكواد','مكافآت آمنة من السيرفر'],payments:['طرق الدفع','إدارة الإيداع والسحب'],helpdesk:['تذاكر الدعم','رد وإغلاق الطلبات'],broadcast:['الإشعارات والبنرات','تواصل احترافي مع المستخدمين'],content:['الواجهة والمحتوى','تعديل الصفحة العامة'],support:['بيانات التواصل','واتساب وتلغرام'],energy:['ADN Energy','إعدادات النقاط والإعلانات'],vip:['VIP والمستويات','المهام والصندوق الملكي'],daily:['الصندوق اليومي','سبعة أيام ومكافآت'],promos:['الأكواد والحملات','إدارة العروض الترويجية'],assistant:['المساعد الذكي','قاعدة المعرفة والأسئلة'],backups:['النسخ الاحتياطي','نسخ خادمية آمنة'],audit:['السجل والتدقيق','مراجعة كل العمليات'],system:['النظام والأمان','تشغيل وصيانة وتقارير']};$('pageTitle').textContent=map[page]?.[0]||'ADNOR';$('pageSubtitle').textContent=map[page]?.[1]||'';$('sidebar').classList.remove('open');try{history.replaceState(null,'','#'+page)}catch{}if(page==='finance')loadFinance();if(page==='lottery')loadDrawResults(false);if(page==='users'&&!users.length)loadUsers('');if(page==='exchange')loadExchange();if(page==='games')loadCustomGames();if(page==='agents')loadAgents();if(page==='referrals')loadReferrals();if(page==='payments')loadPayments();if(page==='helpdesk')loadHelpdesk();if(page==='content'||page==='energy'||page==='support')loadPublicBundle();if(page==='audit')loadAudit();if(['vip','daily','promos','assistant','backups'].includes(page))loadOperations();}
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-page-jump]').forEach(b=>b.onclick=()=>showPage(b.dataset.pageJump));$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
@@ -311,7 +312,7 @@ window.addEventListener('resize',()=>overview&&drawChart(overview.charts?.hours|
 function renderSystemQuick(){const c=overview?.settings?.system?.controls||{};const arr=[['التسجيل',c.registrationEnabled!==false],['الإيداع',c.depositEnabled!==false],['السحب',c.withdrawEnabled!==false],['اليانصيب',c.lotteryEnabled!==false],['الألعاب',c.gamesEnabled!==false],['الصيانة',c.maintenanceMode===true]];$('systemQuick').innerHTML=arr.map(([n,on])=>`<div class="list-row"><div class="activity-icon">${on?'✓':'!'}</div><div><h4>${n}</h4><p>${on?'يعمل':'متوقف'}</p></div><span class="badge ${on?'green':'red'}">${on?'ON':'OFF'}</span></div>`).join('')}
 
 async function loadOverview(show=true){try{if(show)loading(true);overview=await api('/admin/overview?range='+encodeURIComponent($('rangeSelect').value));renderOverview();}catch(e){toast(e.message)}finally{loading(false)}}
-$('rangeSelect').onchange=()=>loadOverview();$('refreshBtn').onclick=()=>currentPage==='exchange'?loadExchange():loadOverview();
+$('rangeSelect').onchange=()=>loadOverview();$('refreshBtn').onclick=()=>window.location.reload();
 
 async function loadUsers(q=''){try{loading(true);const data=await api('/admin/users/search?q='+encodeURIComponent(q)+'&limit=150');users=data.users||[];renderUsers()}catch(e){toast(e.message)}finally{loading(false)}}
 function renderUsers(){const rows=users.map(u=>`<tr><td><b>${esc(u.name)}</b><br><small style="color:var(--muted)">${esc(u.email)}</small></td><td>${esc(u.publicId||'—')}</td><td>${money(u.realBalance)}</td><td>${money(u.bonusBalance)}</td><td>${u.isVIP?'<span class="badge">VIP</span>':'—'}</td><td>${u.isFrozen?'<span class="badge red">مجمد</span>':'<span class="badge green">نشط</span>'}</td><td>${dt(u.lastActivityAt||u.lastLoginAt)}</td><td><button class="btn sm blue" data-open-user="${esc(u.uid)}">فتح 360°</button></td></tr>`).join('');$('usersTable').innerHTML=`<table class="table"><thead><tr><th>المستخدم</th><th>ID</th><th>الرصيد الحقيقي</th><th>البونص</th><th>VIP</th><th>الحالة</th><th>آخر نشاط</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8">لا توجد نتائج</td></tr>'}</tbody></table>`;document.querySelectorAll('[data-open-user]').forEach(b=>b.onclick=()=>openUser(b.dataset.openUser))}
@@ -768,11 +769,26 @@ $('logoutBtn').onclick=()=>signOut(auth);
 
 function startSettingsListeners(){onValue(ref(db,'lottery_settings'),s=>{lotterySettings=s.val()||{};fillLottery()});onValue(ref(db,'wheel_settings'),s=>{wheelSettings=s.val()||{};fillWheel()});onValue(ref(db,'system_settings/public_support'),s=>{supportSettings=s.val()||{};fillSupport()})}
 try{await getRedirectResult(auth)}catch(e){$('loginStatus').textContent=e?.message||'تعذر إكمال تسجيل Google'}
-onAuthStateChanged(auth,async user=>{
+async function verifyAdminSession(user){
+  let refreshed=false;
+  for(let attempt=0;attempt<3;attempt++){
+    try{return await api('/admin/overview?range=today')}
+    catch(e){
+      if(e.status===401&&!refreshed){refreshed=true;await user.getIdToken(true);continue}
+      if(attempt<2&&(e instanceof TypeError||[500,502,503,504].includes(e.status))){await new Promise(r=>setTimeout(r,1200*(attempt+1)));continue}
+      throw e;
+    }
+  }
+  throw new Error('تعذر التحقق من جلسة الأدمن');
+}
+async function handleAdminSession(user){
+  const retry=$('retryAdminLogin');
+  retry.classList.add('hidden');
   if(!user){$('loginScreen').classList.remove('hidden');$('appShell').classList.add('hidden');$('googleLogin').disabled=false;return}
   try{
     loading(true);
-    await api('/admin/overview?range=today');
+    await verifyAdminSession(user);
+    if(auth.currentUser?.uid!==user.uid)return;
     $('loginScreen').classList.add('hidden');$('appShell').classList.remove('hidden');
     startSettingsListeners();
     await Promise.all([loadOverview(false),checkHealth(),loadDrawResults(false,true)]);
@@ -780,9 +796,15 @@ onAuthStateChanged(auth,async user=>{
     const allowed=['dashboard','live','users','finance','lottery','games','exchange','agents','referrals','payments','helpdesk','broadcast','content','support','energy','vip','daily','promos','assistant','backups','audit','system'];
     showPage(allowed.includes(requested)?requested:'dashboard');if(!$('resultPublishAt').value)$('resultPublishAt').value=turkeyInputValue(nextTurkey8Pm());
     $('loginStatus').textContent='';
-  }catch(e){$('loginStatus').textContent=e.message;await signOut(auth)}
-  finally{loading(false)}
-});
+  }catch(e){
+    $('loginScreen').classList.remove('hidden');$('appShell').classList.add('hidden');
+    $('googleLogin').disabled=false;
+    $('loginStatus').textContent=e.status===403?'هذا الحساب غير مخوّل لدخول الأدمن. اختر حسابًا إداريًا معتمدًا.':e.status===401?'تعذر التحقق من الجلسة. سجّل الدخول مجددًا.':'تعذر الاتصال بسيرفر الأدمن. جلستك محفوظة إن أمكن، أعد المحاولة.';
+    retry.classList.toggle('hidden',e.status===403||e.status===401);
+  }finally{loading(false)}
+}
+$('retryAdminLogin').onclick=()=>handleAdminSession(auth.currentUser);
+onAuthStateChanged(auth,handleAdminSession);
 window.addEventListener('hashchange',()=>{const p=String(location.hash||'').replace(/^#/,'');if(document.getElementById('page-'+p))showPage(p)});
 setInterval(()=>{if(auth.currentUser&&currentPage==='exchange'&&!exchangeSettingsDirty&&!exchangeSettingsSaving)loadExchange(false,false)},12000);
 window.addEventListener('beforeunload',e=>{if(exchangeSettingsDirty){e.preventDefault();e.returnValue=''}});

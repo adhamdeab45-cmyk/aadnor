@@ -1,0 +1,29 @@
+name: Game budget admin review
+on:
+  push:
+    branches: [game-daily-budget-review]
+  pull_request:
+    paths: ['admin-command-center.html', '.github/workflows/game-budget-admin-review.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check admin scripts and controls
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('admin-command-center.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          assert(scripts.length > 0);
+          for (const script of scripts) if (script[1].trim()) new vm.Script(script[1]);
+          for (const id of ['dailyBudgetKpis','dailyBudgetLimit','dailyBudgetEnabled','saveDailyBudget','resetGameReport']) {
+            assert.equal(html.split('id="' + id + '"').length - 1, 1, id);
+          }
+          assert(html.includes('/admin/game-treasury/budget'));
+          console.log('Admin script and control checks passed');
+          NODE

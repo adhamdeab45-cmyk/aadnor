@@ -1650,10 +1650,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="wallet-panel v68-wallet-panel v69-wallet-panel" id="wallet-deposit">
 <div class="manual-deposit-card" id="manualDepositCard">
  <div class="manual-deposit-head"><i>₮</i><div><h4>إيداع يدوي عبر USDT</h4><p>انسخ عنوان الاستلام، أرسل المبلغ على الشبكة الموضحة، ثم أدخل المبلغ الذي أرسلته وأرسل الطلب للمراجعة.</p></div></div>
- <div id="depositBonusPanel" hidden style="padding:12px;border:1px solid #b89445;border-radius:12px;margin:10px 0">
-<label for="depositBonusChoice">بونص الإيداع</label>
-<select id="depositBonusChoice" style="width:100%;padding:10px;border-radius:8px"><option value="0">بدون بونص</option></select>
-<p id="depositBonusHint" aria-live="polite"></p>
+ <div id="depositBonusPanel" hidden style="padding:14px;border:1px solid #b89445;border-radius:12px;margin:10px 0;direction:rtl">
+ <strong>🎁 بونص الإيداع</strong><p>اختر مربع البونص لتفعيله على طلبك.</p>
+ <div id="depositBonusOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+ <input id="depositBonusChoice" type="hidden" value="0"/>
+ <p id="depositBonusHint" aria-live="polite"></p>
 </div>
 <div class="v69-address-card" id="manualDepositMethod"><div class="v69-no-address">جارٍ تحميل عنوان الاستلام…</div></div>
  <div class="fields v68-wallet-fields v69-wallet-fields">
@@ -6881,11 +6882,26 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
  const by=id=>document.getElementById(id),base='https://adnor-api.onrender.com';
  const choice=by('depositBonusChoice'),amount=by('depositAmount');
  function hint(){const p=Number(choice?.value||0),v=Number(amount?.value||0);if(by('depositBonusHint'))by('depositBonusHint').textContent=p?'البونص المتوقع بعد الموافقة: $'+(v*p/100).toFixed(2)+' (رصيد بونص منفصل)':'';}
- choice?.addEventListener('change',hint);amount?.addEventListener('input',hint);
- fetch(base+'/deposit-bonus',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
-  if(!c?.enabled||!c.percentages?.length||!choice)return;
-  c.percentages.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent='بونص '+p+'%';choice.append(o)});by('depositBonusPanel').hidden=false;
- }).catch(()=>{});
+ amount?.addEventListener('input',hint);
+ let lastConfig='';
+ function draw(c){
+  const panel=by('depositBonusPanel'),box=by('depositBonusOptions');if(!panel||!box||!choice)return;
+  const percentages=c?.enabled&&Array.isArray(c.percentages)?c.percentages:[];
+  const signature=JSON.stringify(percentages);if(signature===lastConfig)return;lastConfig=signature;
+  if(!percentages.length){panel.hidden=true;choice.value='0';hint();return;}
+  if(!percentages.includes(Number(choice.value)))choice.value='0';
+  box.replaceChildren();
+  [0,...percentages].forEach(p=>{
+   const button=document.createElement('button');button.type='button';button.textContent=p?'تفعيل بونص '+p+'%':'بدون بونص';
+   function paint(){for(const el of box.children){const selected=el.dataset.percent===choice.value;el.setAttribute('aria-pressed',String(selected));el.style.cssText='padding:10px 14px;border-radius:10px;border:1px solid #b89445;cursor:pointer;'+(selected?'background:#f4c765;color:#201500;font-weight:bold':'background:transparent;color:inherit');}}
+   button.dataset.percent=String(p);button.onclick=()=>{choice.value=String(p);paint();hint()};box.append(button);
+  });
+  for(const el of box.children){const selected=el.dataset.percent===choice.value;el.setAttribute('aria-pressed',String(selected));el.style.cssText='padding:10px 14px;border-radius:10px;border:1px solid #b89445;cursor:pointer;'+(selected?'background:#f4c765;color:#201500;font-weight:bold':'background:transparent;color:inherit');}
+  panel.hidden=false;hint();
+ }
+ async function refreshBonus(){try{const r=await fetch(base+'/deposit-bonus',{cache:'no-store'});if(r.ok)draw(await r.json())}catch{}}
+ refreshBonus();setInterval(()=>{if(!document.hidden)refreshBonus()},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBonus()});
  const holder=document.createElement('div');holder.style.cssText='padding:12px;margin:12px;border:1px solid #b89445;border-radius:12px;direction:rtl';
  holder.innerHTML='<button type="button" id="enablePush">تفعيل إشعارات الهاتف</button> <button type="button" id="disablePush">إيقافها</button><p id="pushStatus" aria-live="polite"></p>';
  const account=by('page-account');if(account)account.append(holder);

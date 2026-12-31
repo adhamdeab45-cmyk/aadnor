@@ -2,7 +2,7 @@
   "name": "aadnor",
   "compatibility_date": "2026-12-31",
   "assets": {
-    "directory": "./.cloudflare-assets",
+    "directory": ".",
     "html_handling": "none"
   },
   "previews": {}

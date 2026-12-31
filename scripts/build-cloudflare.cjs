@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, '.cloudflare-assets');
 const publicFiles = [
   'admin-agents.html', 'admin-command-center.html', 'agent.html', 'app.html',
   'energy-admin.html', 'exchange-admin.html', 'exchange.html',
@@ -14,11 +13,12 @@ const publicFiles = [
   'robots.txt', 'sitemap.xml', 'version.json'
 ];
 
-// Validate the complete list before replacing the generated directory.
+// Validate the public asset allowlist used by Wrangler.
 for (const file of publicFiles) {
   if (!fs.statSync(path.join(root, file)).isFile()) throw new Error('Missing asset: ' + file);
 }
-fs.rmSync(output, { recursive: true, force: true });
-fs.mkdirSync(output);
-for (const file of publicFiles) fs.copyFileSync(path.join(root, file), path.join(output, file));
-console.log('Prepared ' + publicFiles.length + ' public assets for Cloudflare.');
+const expected = '*\n' + publicFiles.map(file => '!/' + file).join('\n') + '\n';
+if (fs.readFileSync(path.join(root, '.assetsignore'), 'utf8').replace(/\r\n/g, '\n') !== expected) {
+  throw new Error('Cloudflare asset allowlist differs from the public file list.');
+}
+console.log('Validated ' + publicFiles.length + ' public assets for Cloudflare.');

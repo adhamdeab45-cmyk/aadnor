@@ -1650,7 +1650,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="wallet-panel v68-wallet-panel v69-wallet-panel" id="wallet-deposit">
 <div class="manual-deposit-card" id="manualDepositCard">
  <div class="manual-deposit-head"><i>₮</i><div><h4>إيداع يدوي عبر USDT</h4><p>انسخ عنوان الاستلام، أرسل المبلغ على الشبكة الموضحة، ثم أدخل المبلغ الذي أرسلته وأرسل الطلب للمراجعة.</p></div></div>
- <div class="v69-address-card" id="manualDepositMethod"><div class="v69-no-address">جارٍ تحميل عنوان الاستلام…</div></div>
+ <div id="depositBonusPanel" hidden style="padding:12px;border:1px solid #b89445;border-radius:12px;margin:10px 0">
+<label for="depositBonusChoice">بونص الإيداع</label>
+<select id="depositBonusChoice" style="width:100%;padding:10px;border-radius:8px"><option value="0">بدون بونص</option></select>
+<p id="depositBonusHint" aria-live="polite"></p>
+</div>
+<div class="v69-address-card" id="manualDepositMethod"><div class="v69-no-address">جارٍ تحميل عنوان الاستلام…</div></div>
  <div class="fields v68-wallet-fields v69-wallet-fields">
   <div class="field-wrap"><label>المبلغ الذي أرسلته بالدولار</label><div class="field"><span class="ico">💵</span><input id="depositAmount" min="0.01" step="0.01" placeholder="مثال: 10" type="number"/></div></div>
   <div class="field-wrap"><label>رقم العملية أو مرجع التحويل (اختياري)</label><div class="field"><span class="ico">#</span><input id="depositRef" maxlength="300" placeholder="الصق TXID أو اكتب مرجع التحويل"/></div></div>
@@ -2260,7 +2265,10 @@ function setCurrentPrize(type){
     async function adnorLogoutNow(){
       adnorManualLogout=true;
       adnorClearLoginAttempt();
-      try{await signOut(auth)}finally{adnorCleanupLogout();adnorManualLogout=false}
+      try{
+        try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription();if(sub){await adnorApiFetch('/push/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON()})});await sub.unsubscribe()}}catch(e){console.warn('push unsubscribe skipped',e)}
+        await signOut(auth)
+      }finally{adnorCleanupLogout();adnorManualLogout=false}
     }
     // V187_GOOGLE_LOGIN_FINAL: رسائل واضحة + fallback redirect عندما يفشل popup عند المستخدم العادي.
     function adnorAuthMessage(e){
@@ -3341,7 +3349,7 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
  try{
   btn.disabled=true;
   setDepositStatus('جارٍ إرسال طلب الإيداع للمراجعة اليدوية…','work');
-  const response=await adnorApiFetch('/finance/deposit/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:adnorSecureRequestId('deposit'),amount,methodId:method.id,reference:$('depositRef').value.trim()})});
+  const response=await adnorApiFetch('/finance/deposit/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:adnorSecureRequestId('deposit'),amount,bonusPercent:Number(document.getElementById('depositBonusChoice')?.value||0),methodId:method.id,reference:$('depositRef').value.trim()})});
   const data=await adnorReadApiJson(response);
   $('depositAmount').value='';$('depositRef').value='';
   setDepositStatus('تم إرسال الطلب إلى الإدارة. ستراجع التحويل يدويًا وقد يستغرق اعتماد الإيداع وظهور الرصيد من 5 دقائق إلى 30 دقيقة. رقم الطلب: '+(data.request?.id||''),'ok');
@@ -6867,6 +6875,32 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
 });
 })();
 
+</script>
+<script>
+(function(){
+ const by=id=>document.getElementById(id),base='https://adnor-api.onrender.com';
+ const choice=by('depositBonusChoice'),amount=by('depositAmount');
+ function hint(){const p=Number(choice?.value||0),v=Number(amount?.value||0);if(by('depositBonusHint'))by('depositBonusHint').textContent=p?'البونص المتوقع بعد الموافقة: $'+(v*p/100).toFixed(2)+' (رصيد بونص منفصل)':'';}
+ choice?.addEventListener('change',hint);amount?.addEventListener('input',hint);
+ fetch(base+'/deposit-bonus',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+  if(!c?.enabled||!c.percentages?.length||!choice)return;
+  c.percentages.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent='بونص '+p+'%';choice.append(o)});by('depositBonusPanel').hidden=false;
+ }).catch(()=>{});
+ const holder=document.createElement('div');holder.style.cssText='padding:12px;margin:12px;border:1px solid #b89445;border-radius:12px;direction:rtl';
+ holder.innerHTML='<button type="button" id="enablePush">تفعيل إشعارات الهاتف</button> <button type="button" id="disablePush">إيقافها</button><p id="pushStatus" aria-live="polite"></p>';
+ const account=by('page-account');if(account)account.append(holder);
+ const status=t=>by('pushStatus').textContent=t;
+ async function call(path,body){const r=await window.adnorApiFetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:'GET'});const j=await r.json();if(!r.ok||!j.ok)throw Error('تعذر الاتصال بخدمة الإشعارات');return j;}
+ by('enablePush').onclick=async()=>{try{
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))throw Error('الإشعارات غير مدعومة هنا. على iPhone ثبّت الموقع على الشاشة الرئيسية أولاً.');
+  if(await Notification.requestPermission()!=='granted')throw Error('لم يتم منح إذن الإشعارات');
+  const c=await call('/push/config'),reg=await navigator.serviceWorker.ready;
+  const key=Uint8Array.from(atob(c.publicKey.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await call('/push/subscribe',{subscription:sub.toJSON()});status('تم تفعيل إشعارات الهاتف');
+ }catch(e){status(e.message)}};
+ by('disablePush').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await call('/push/unsubscribe',{subscription:sub.toJSON()});await sub.unsubscribe()}status('تم إيقاف الإشعارات')}catch(e){status(e.message)}};
+})();
 </script>
 </body>
 </html>

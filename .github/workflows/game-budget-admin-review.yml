@@ -18,9 +18,15 @@ jobs:
           const vm = require('node:vm');
           const assert = require('node:assert/strict');
           const html = fs.readFileSync('admin-command-center.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+          const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
           assert(scripts.length > 0);
-          for (const script of scripts) if (script[1].trim()) new vm.Script(script[1]);
+          for (const script of scripts) {
+            if (!script[2].trim()) continue;
+            if (/\btype=["']module["']/i.test(script[1])) {
+              const result = require('node:child_process').spawnSync(process.execPath, ['--check','--input-type=module'], { input: script[2], encoding: 'utf8' });
+              if (result.status !== 0) throw Error(result.stderr);
+            } else new vm.Script(script[2]);
+          }
           for (const id of ['dailyBudgetKpis','dailyBudgetLimit','dailyBudgetEnabled','saveDailyBudget','resetGameReport']) {
             assert.equal(html.split('id="' + id + '"').length - 1, 1, id);
           }

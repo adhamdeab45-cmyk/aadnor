@@ -417,7 +417,28 @@ $('deleteCustomGame').onclick=async()=>{const id=$('customGameId').value.trim();
 $('saveCustomTreasury').onclick=async()=>{try{loading(true);await api('/admin/game-treasury/settings',{method:'POST',body:JSON.stringify({settings:{platformCutPercent:Number($('customTreasuryCut').value||5),reportHour:Number($('customTreasuryHour').value||20),carryOverPlayerPool:$('customTreasuryCarry').value==='true',requireFullCoverage:$('customTreasuryCoverage').value==='true',defaultOpeningReserve:Number($('customTreasuryOpening').value||5000)}})});toast('تم حفظ نسبة المنصة وصندوق الألعاب');await loadCustomGames(false)}catch(e){toast(e.message)}finally{loading(false)}};
 
 
-$('adjustGameTreasury').onclick=async()=>{const amount=Number($('treasuryAdjustAmount').value||0),reason=$('treasuryAdjustReason').value.trim(),gameId=$('treasuryAdjustGame').value;if(!amount)return toast('اكتب مبلغ التعديل');if(!reason)return toast('اكتب سبب التعديل');const ok=await confirmAction(amount>0?'تمويل صندوق اللعبة':'سحب من صندوق اللعبة',`${gameId} — ${money(amount)}`,false);if(!ok)return;try{loading(true);await api('/admin/game-treasury/adjust',{method:'POST',body:JSON.stringify({gameId,amount,reason})});toast('تم تعديل صندوق اللعبة');$('treasuryAdjustAmount').value='';$('treasuryAdjustReason').value='';await loadCustomGames(false)}catch(e){toast(e.message)}finally{loading(false)}};
+// Keep the same request ID after an uncertain network result.
+let pendingTreasuryAdjustment = null;
+$('adjustGameTreasury').onclick=async()=>{
+  const amount=Number($('treasuryAdjustAmount').value||0),reason=$('treasuryAdjustReason').value.trim(),gameId=$('treasuryAdjustGame').value;
+  if(!Number.isFinite(amount)||!amount)return toast('اكتب مبلغ التعديل');
+  if(!reason)return toast('اكتب سبب التعديل');
+  const uid=auth.currentUser?.uid;if(!uid)return toast('سجل الدخول أولاً');
+  const storageKey='adnor.pendingTreasuryAdjustment.'+uid;
+  let pending=pendingTreasuryAdjustment?.uid===uid?pendingTreasuryAdjustment:null;
+  try { const saved=sessionStorage.getItem(storageKey); if(saved)pending=JSON.parse(saved); } catch {}
+  if(pending && (pending.gameId!==gameId||pending.amount!==amount||pending.reason!==reason))return toast('يوجد تعديل سابق غير مؤكد. راجع السجل أو أعد نفس المبلغ والسبب للتحقق منه أولاً.');
+  const ok=await confirmAction(amount>0?'تمويل صندوق اللعبة':'سحب من صندوق اللعبة',gameId+' — '+money(amount),false);if(!ok)return;
+  pending=pending||{gameId,amount,reason,requestId:crypto.randomUUID(),uid};
+  pendingTreasuryAdjustment=pending;
+  try { sessionStorage.setItem(storageKey,JSON.stringify(pending)); } catch {}
+  try { loading(true);await api('/admin/game-treasury/adjust',{method:'POST',body:JSON.stringify({gameId,amount,reason,requestId:pending.requestId})});
+    pendingTreasuryAdjustment=null;try{sessionStorage.removeItem(storageKey)}catch{}
+    toast('تم تعديل صندوق اللعبة');$('treasuryAdjustAmount').value='';$('treasuryAdjustReason').value='';await loadCustomGames(false);
+  } catch(e) {
+    toast(e.message+(e.status>=500||!e.status?' — حالة الطلب غير مؤكدة، أعد نفس الطلب للتحقق دون تكراره.':''));
+  } finally {loading(false)}
+};
 
 
 $('sendBroadcast').onclick=async()=>{const body={target:$('broadcastTarget').value,uid:$('broadcastUid').value.trim(),title:$('broadcastTitle').value.trim(),text:$('broadcastText').value.trim(),link:$('broadcastLink').value.trim(),image:$('broadcastImage').value.trim()};if(!body.title||!body.text)return toast('اكتب العنوان والنص');const ok=await confirmAction('إرسال إشعار',`سيتم الإرسال إلى: ${body.target}`,false);if(!ok)return;try{loading(true);const r=await api('/admin/notifications/send',{method:'POST',body:JSON.stringify(body)});toast(`تم الإرسال إلى ${r.recipientCount} مستخدم`)}catch(e){toast(e.message)}finally{loading(false)}};

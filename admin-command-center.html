@@ -427,7 +427,11 @@ $('adjustGameTreasury').onclick=async()=>{
   const storageKey='adnor.pendingTreasuryAdjustment.'+uid;
   let pending=pendingTreasuryAdjustment?.uid===uid?pendingTreasuryAdjustment:null;
   try { const saved=sessionStorage.getItem(storageKey); if(saved)pending=JSON.parse(saved); } catch {}
-  if(pending && (pending.gameId!==gameId||pending.amount!==amount||pending.reason!==reason))return toast('يوجد تعديل سابق غير مؤكد. راجع السجل أو أعد نفس المبلغ والسبب للتحقق منه أولاً.');
+  if(pending && (pending.gameId!==gameId||pending.amount!==amount||pending.reason!==reason)) {
+    $('treasuryAdjustGame').value=pending.gameId;$('treasuryAdjustAmount').value=String(pending.amount);$('treasuryAdjustReason').value=pending.reason;
+    return toast('تمت استعادة الطلب المعلّق. راجع تفاصيله قبل إعادة المحاولة.');
+  }
+  const hadPending=!!pending;
   const ok=await confirmAction(amount>0?'تمويل صندوق اللعبة':'سحب من صندوق اللعبة',gameId+' — '+money(amount),false);if(!ok)return;
   pending=pending||{gameId,amount,reason,requestId:crypto.randomUUID(),uid};
   pendingTreasuryAdjustment=pending;
@@ -436,6 +440,7 @@ $('adjustGameTreasury').onclick=async()=>{
     pendingTreasuryAdjustment=null;try{sessionStorage.removeItem(storageKey)}catch{}
     toast('تم تعديل صندوق اللعبة');$('treasuryAdjustAmount').value='';$('treasuryAdjustReason').value='';await loadCustomGames(false);
   } catch(e) {
+    if(!hadPending && [400,401,403,404,409,410].includes(e.status)) {pendingTreasuryAdjustment=null;try{sessionStorage.removeItem(storageKey)}catch{}}
     toast(e.message+(e.status>=500||!e.status?' — حالة الطلب غير مؤكدة، أعد نفس الطلب للتحقق دون تكراره.':''));
   } finally {loading(false)}
 };

@@ -5319,10 +5319,13 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
         return [];
       }
       function v144PublishedRaw(type){
-        const p=v108Results.published&&v108Results.published[type];
-        if(p&&v144Status(p)!=='hidden')return v144SafeResult(p,{drawType:type,_v144Path:V144_PATH+'/published/'+type});
-        const old=v108Results.current&&v108Results.current[type];
-        if(old&&v144Status(old)!=='hidden'&&v108IsVisible(old))return v144SafeResult(old,{drawType:type,_v144Path:V144_PATH+'/current/'+type});
+        const current=v108Results.current&&v108Results.current[type];
+        if(current){
+          if(v144Status(current)==='hidden'||!v108IsVisible(current))return null;
+          return v144SafeResult(current,{drawType:type,_v144Path:V144_PATH+'/current/'+type});
+        }
+        const published=v108Results.published&&v108Results.published[type];
+        if(published&&v144Status(published)!=='hidden'&&v108IsVisible(published))return v144SafeResult(published,{drawType:type,_v144Path:V144_PATH+'/published/'+type});
         return null;
       }
       function v144DueScheduled(type){return v144ScheduledArray(type).filter(r=>Number(r.publishAt||0)<=Date.now()).sort((a,b)=>Number(b.publishAt||0)-Number(a.publishAt||0))[0]||null}
@@ -5447,7 +5450,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
       function v144TickerSpanPublished(r){return '<span><b class="v108-ticker-kind">'+escapeHtml(V144_ICONS[r.drawType]||'🏆')+' '+escapeHtml(v144Label(r.drawType))+'</b> الفائز: <b class="v104-ticker-name">'+escapeHtml(r.winnerName||'مستخدم ADNOR')+'</b> — رقم <b class="v104-ticker-ticket">#'+escapeHtml(v144Ticket(r.ticketNumber))+'</b> — الجائزة <b class="v104-ticker-prize">'+escapeHtml(v144Money(r.prize||0))+'</b></span>'}
       function v144TickerSpanUpcoming(type){const up=v144Upcoming(type);const ts=up?.publishAt||v144DefaultPublishAt(type);return '<span><b class="v108-ticker-kind">'+escapeHtml(V144_ICONS[type]||'⏳')+' '+escapeHtml(v144Label(type))+'</b> الموعد القادم: <b class="v104-ticker-ticket">'+escapeHtml(v144Format(ts))+'</b> — الجائزة <b class="v104-ticker-prize">'+escapeHtml(v144Money(up?.prize||v144Prize(type)))+'</b></span>'}
       function v144TickerHtml(){
-        const items=[];V144_TYPES.forEach(t=>{const r=v144Visible(t);if(r)items.push(v144TickerSpanPublished(r));});V144_TYPES.forEach(t=>items.push(v144TickerSpanUpcoming(t)));
+        const items=[];const latest=v144LatestVisible();if(latest)items.push(v144TickerSpanPublished(latest));V144_TYPES.forEach(t=>items.push(v144TickerSpanUpcoming(t)));
         items.push('<span class="v104-ticker-muted">ADNOR — الشريط الرسمي يعمل دائمًا والنتائج المخفية لا تظهر قبل وقتها</span>');
         return '<div class="v104-ticker-track v144-gold-track">'+items.join('<span class="v144-sep">◆</span>')+'</div>';
       }
@@ -5470,8 +5473,8 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
           const data=await response.json().catch(()=>({}));
           if(!response.ok||data.ok!==true)throw new Error(data.message||'تعذر تحديث النتائج');
           const results=data.results||{};
-          v108Results.published={...(v108Results.published||{}),...results};
-          v108Results.current={...(v108Results.current||{}),...results};
+          v108Results.published={...results};
+          v108Results.current={...results};
           const latest=Object.values(results).sort((a,b)=>Number(b.publishAt||b.publishedAt||0)-Number(a.publishAt||a.publishedAt||0))[0];
           if(latest){v108Results.latestPublished=latest;v108Results.latest=latest;}
           v144RenderPublic();v144RenderTicker();

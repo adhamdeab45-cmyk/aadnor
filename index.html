@@ -149,7 +149,21 @@
     const defaults={config:{brandName:'ADNOR GLOBAL',brandShort:'ADNOR',brandTagline:'GLOBAL DIGITAL PLATFORM',platformScopeText:'منصة رقمية دولية متاحة عبر الإنترنت.',legalAvailabilityText:'ADNOR منصة رقمية دولية متاحة عبر الإنترنت. قد تختلف الخدمات المتاحة حسب بلد المستخدم.',referenceTimezone:'UTC',availableLanguages:'العربية، English، Türkçe',supportedCurrencies:'USD',availabilityMode:'information_only',allowedCountries:'',blockedCountries:'',operatorName:'',operatorRegistration:'',operatorAddress:'',operatorCountry:'',showOperatorDetails:false,announcement:'مرحباً بكم في منصة ADNOR — النتائج الرسمية تنشر في موعدها من لوحة الإدارة.',heroTitle:'برقم واحد',heroSubtitle:'اكتشف قاعات السحب والألعاب والمحفظة في منصة واحدة مصممة لتكون سريعة، واضحة وفاخرة على كل شاشة.',supportTelegram:'#',supportTelegramUsername:'',dailyPrize:4500,weeklyPrize:15000,monthlyPrize:45000,yearlyPrize:750000,dailyDrawTime:'20:00 UTC',registrationEnabled:true,apkDownloadUrl:''},winners:[]};
     function deepMerge(a,b){const r={...a};for(const [k,v] of Object.entries(b||{}))r[k]=v&&typeof v==='object'&&!Array.isArray(v)?deepMerge(a[k]||{},v):v;return r}
     function telegramUrl(c){const direct=String(c.supportTelegram||'').trim();if(/^https?:\/\//i.test(direct)&&direct!=='#')return direct;const user=String(c.supportTelegramUsername||direct).replace(/^@/,'').trim();return user?'https://t.me/'+user:'#'}
-    function normalizeResults(raw){const now=Date.now(),rows=[];function walk(x){if(!x||typeof x!=='object')return;if(x.ticketNumber||x.winningNumber){const status=String(x.status||'published');const publish=Number(x.publishAt||x.publishedAt||x.updatedAt||0);if(status==='published'||(status==='scheduled'&&publish>0&&publish<=now))rows.push({name:x.winnerName||x.winnerEmail||'مستخدم ADNOR',type:x.drawLabel||x.drawType||'سحب رسمي',ticket:String(x.ticketNumber||x.winningNumber||'').replace(/\D/g,'').padStart(7,'0').slice(-7),prize:Number(x.prize||0),date:publish?new Date(publish).toLocaleDateString('ar-TR'):'',ts:publish||0});}Object.values(x).forEach(v=>{if(v&&typeof v==='object')walk(v)})}walk(raw);return rows.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12)}
+    function normalizeResults(raw){
+      if(!raw||typeof raw!=='object')return [];
+      const now=Date.now(), rows=[];
+      for(const type of ['daily','weekly','monthly','yearly']){
+        const current=raw.current?.[type];
+        const item=current||raw.published?.[type]||(raw.latestPublished?.drawType===type?raw.latestPublished:null);
+        if(!item||typeof item!=='object')continue;
+        const status=String(item.status||'published').toLowerCase(), publish=Number(item.publishAt||item.publishedAt||item.updatedAt||0);
+        if(status!=='published'&&!(status==='scheduled'&&publish>0&&publish<=now))continue;
+        const ticket=String(item.ticketNumber||item.winningNumber||'').replace(/\D/g,'');
+        if(!ticket)continue;
+        rows.push({name:item.winnerName||item.winnerEmail||'مستخدم ADNOR',type,ticket:ticket.padStart(7,'0').slice(-7),prize:Number(item.prize||0),date:publish?new Date(publish).toLocaleDateString('ar-TR'):'',ts:publish||0});
+      }
+      return rows.sort((a,b)=>b.ts-a.ts);
+    }
     let publicUnsub=null,resultUnsub=null,gamesUnsub=null;
     async function loadPublic(){if(publicUnsub)return;publicUnsub=onValue(ref(db,'public_site'),snap=>{publicData=deepMerge(defaults,snap.val()||{});applyPublic()});resultUnsub=onValue(ref(db,'system_settings/v108_official_draw_results'),snap=>{const official=normalizeResults(snap.val()||{});if(official.length){publicData.winners=official;renderWinners(official)}});gamesUnsub=onValue(ref(db,'game_center/games'),snap=>applyPublicGames(snap.val()||{}));}
     function applyPublicGames(raw){const games=Object.values(raw||{}).filter(g=>g&&g.enabled!==false).slice(0,3);if(!games.length)return;document.querySelectorAll('.game-card .game-content').forEach((card,i)=>{const g=games[i];if(!g)return;const h=card.querySelector('h3'),p=card.querySelector('p');if(h)h.textContent=g.name||g.title||h.textContent;if(p)p.textContent=g.desc||g.description||p.textContent;});}

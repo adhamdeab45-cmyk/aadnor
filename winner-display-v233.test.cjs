@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const root=require('node:path').resolve(__dirname,'../../01-website')+require('node:path').sep;
+const root=require('node:path').resolve(__dirname)+require('node:path').sep;
 const index=fs.readFileSync(root+'index.html','utf8');
 const app=fs.readFileSync(root+'app.html','utf8');
 function extract(text,start,end){const a=text.indexOf(start),b=text.indexOf(end,a);if(a<0||b<0)throw new Error('missing '+start);return text.slice(a,b)}
@@ -29,7 +29,7 @@ vm.createContext(tickerVm);vm.runInContext(ticker+'\nglobalThis.makeTicker=v144T
 const html=tickerVm.makeTicker();
 assert.equal((html.match(/LATEST ONLY/g)||[]).length,1);
 assert.equal((html.match(/<b>/g)||[]).length,1,'ticker should contain one winner item');
-assert.match(app,/animation-duration:30s!important/);
+assert.match(app,/animation-duration:90s!important/);
 assert.match(app,/v108Results\.published=\{\.\.\.results\}/);
 assert.doesNotMatch(app,/v108Results\.published=\{\.\.\.\(v108Results\.published/);
 console.log('V228 winners OK: newest current result wins, history is excluded, hidden stale rows stay hidden, and ticker shows one winner.');

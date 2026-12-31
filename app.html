@@ -3437,7 +3437,7 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
       if(supportContactsUnsub)return;
       supportContactsUnsub=onValue(ref(db,'support_contacts'),snap=>{
         const val=snap.val()||{};
-        supportContacts=val;
+        supportContacts=Object.keys(val).length?val:{...defaultSupportContacts};
         adminState.supportContacts=supportContacts;
         renderSupportContacts();
         

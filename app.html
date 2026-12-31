@@ -2916,7 +2916,7 @@ function setCurrentPrize(type){
     function showWalletPanel(p){document.querySelectorAll('.wallet-panel').forEach(x=>x.classList.add('hidden'));$('wallet-'+p).classList.remove('hidden');document.querySelectorAll('.wallet-tab').forEach(b=>b.classList.toggle('active',b.dataset.wallet===p));if(p==='deposit'){depositCategory='';depositMethod='';clearDepositStatus();renderMethods()}if(p==='withdraw'){withdrawCategory='';withdrawMethod='';clearWithdrawStatus();renderMethods()}}document.querySelectorAll('.wallet-tab').forEach(b=>b.onclick=()=>showWalletPanel(b.dataset.wallet));
     
     function methodHint(m,mode){const min=mode==='deposit'?Number(m.minDeposit||0):Number(m.minWithdraw||0);return min?('أقل '+(mode==='deposit'?'إيداع':'سحب')+' '+min+' USD'):(m.hint||'متاح')}
-    function methodAllowed(m,mode){return m&&m.active!==false&&(m.type==='both'||m.type===mode)}
+    function methodAllowed(m,mode){return m&&m.active!==false&&m.enabled!==false&&(m.type==='both'||m.type===mode)}
     function getMethod(id){return methods.find(x=>x.id===id)}
     function methodCategory(m){const t=((m?.id||'')+' '+(m?.name||'')+' '+(m?.details||'')+' '+(m?.hint||'')).toLowerCase();if(t.includes('sham')||t.includes('شام'))return 'sham';if(t.includes('bank')||t.includes('iban')||t.includes('بنك')||t.includes('بنكي')||t.includes('حساب'))return 'bank';return 'usd'}
     function catInfo(cat){return {usd:{icon:'💎',title:'USD',sub:'USDT TRC20 / عملات رقمية'},sham:{icon:'💚',title:'ShamCash',sub:'شام كاش'},bank:{icon:'🏦',title:'حساب بنكي',sub:'IBAN / تحويل بنكي'}}[cat]||{icon:'💳',title:cat,sub:'طريقة دفع'}}
@@ -3013,7 +3013,17 @@ function setCurrentPrize(type){
       setAgentContactLink('withdrawAgentWhatsappLink',whatsapp,'🟢 WhatsApp');
       setAgentContactLink('withdrawAgentTelegramLink',telegram,'🔵 Telegram');
     }
-    function listenPaymentMethods(){onValue(ref(db,'payment_methods'),snap=>{const val=snap.val()||{};adminState.paymentMethods=val;const loaded=Object.entries(val).map(([id,m])=>String(id).toLowerCase()==='usdt'?{...m,id:'usdt',name:'USDT TRC20',currency:'USDT',network:'TRC20',address:MANUAL_USDT_DEPOSIT_ADDRESS}:m);methods=loaded.length?loaded.sort((a,b)=>(a.order||0)-(b.order||0)):[...defaultMethods];renderMethods();renderAdminPaymentMethods(methods);if(loaded.length===0 && isAdminUser()) seedPaymentMethods(false)},err=>{console.warn('payment methods read skipped',err);methods=[...defaultMethods];renderMethods()})}
+    let adnorPaymentMethodsLoaded=false;
+    function listenPaymentMethods(){onValue(ref(db,'payment_methods'),snap=>{
+      const val=snap.val()||{};adminState.paymentMethods=val;
+      adnorPaymentMethodsLoaded=true;
+      methods=Object.entries(val).filter(([,m])=>m&&typeof m==='object')
+        .map(([id,m])=>({...m,id})).sort((a,b)=>(a.sortOrder||a.order||0)-(b.sortOrder||b.order||0));
+      renderMethods();renderAdminPaymentMethods(methods);
+    },err=>{
+      console.warn('payment methods read skipped',err);adnorPaymentMethodsLoaded=false;
+      methods=[];renderMethods();
+    })}
     renderMethods();
     listenWheelSettings();
 
@@ -3322,7 +3332,14 @@ function setCurrentPrize(type){
         img.src=url;
       });
     }
-    function manualDepositMethod(){const stored=methods.find(m=>String(m.id||'').toLowerCase()==='usdt'),method=stored||defaultMethods.find(m=>String(m.id||'').toLowerCase()==='usdt');if(!method||!methodAllowed(method,'deposit'))return null;return {...method,name:'USDT TRC20',currency:'USDT',network:'TRC20',address:MANUAL_USDT_DEPOSIT_ADDRESS}}
+    function manualDepositMethod(){
+  if(!adnorPaymentMethodsLoaded)return null;
+  return methods.find(m=>{
+    const identity=[m.id,m.name,m.currency,m.network].join(' ').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const tron=identity.includes('trc20')||String(m.id).toLowerCase()==='usdt';
+    return identity.includes('usdt')&&tron&&methodAllowed(m,'deposit')&&m.enabled!==false;
+  })||null;
+}
 function manualDepositAddressIsConfigured(method){const address=String(method?.address||method?.account||'').trim();return !!address&&!address.includes('...')&&!/(?:placeholder|ضع\s|يضاف|يُضاف|غير\s*مضاف|from\s+admin)/i.test(address)}
 function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$('sendDepositBtn');if(!box)return;const method=manualDepositMethod();if(!method){box.innerHTML='<div class="v69-no-address">لا توجد طريقة USDT مفعّلة للإيداع حاليًا. أضف طريقة USDT من لوحة الإدارة.</div>';if(button)button.disabled=true;return}if(!manualDepositAddressIsConfigured(method)){box.innerHTML='<div class="v69-no-address">عنوان الاستلام غير مضاف أو غير صالح بعد. أرسل عنوان المحفظة والشبكة لإضافتهما من لوحة الإدارة.</div>';if(button)button.disabled=true;return}const address=String(method.address||method.account||'').trim(),network=String(method.network||method.chain||method.name||'USDT');box.innerHTML='<div class="v69-address-title"><b>'+escapeHtml(method.name||'USDT')+'</b><span>إيداع يدوي</span></div><div class="finance-mini-grid"><div class="finance-pill"><b>الشبكة</b>'+escapeHtml(network)+'</div><div class="finance-pill"><b>الحد الأدنى</b>'+money(Number(method.minDeposit||0))+'</div></div><div class="copy-line"><code>'+escapeHtml(address)+'</code><button class="copy-btn" data-copy="'+escapeHtml(address)+'" onclick="copyText(this)">نسخ العنوان</button></div>';const amount=$('depositAmount');if(amount)amount.min=String(Number(method.minDeposit||0.01));if(button)button.disabled=false}
     $('sendDepositBtn').onclick=async()=>{

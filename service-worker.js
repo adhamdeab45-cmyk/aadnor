@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='adnor-leaderboards-360-v1';
+const CACHE='adnor-leaderboards-360-v2';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
   '/favicon.svg', '/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',

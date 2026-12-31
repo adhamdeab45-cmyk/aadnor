@@ -3410,7 +3410,26 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
     function ticketStatusClass(status){return status==='closed'?'closed':(status==='review'||status==='answered'?'review':'open')}
     function renderSupportTickets(obj){const list=$('supportTicketsList');if(!list)return;const arr=Object.values(obj||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));$('supportCountText').textContent=String(arr.length);if(!arr.length){list.innerHTML='<div class="ticket-card"><div class="ticket-top"><h4>لا توجد تذاكر بعد</h4><span class="badge">فارغ</span></div><p>أي طلب دعم ترسله سيظهر هنا مع حالته.</p></div>';return}list.innerHTML=arr.slice(0,10).map(t=>{const dt=t.createdAt?new Date(t.createdAt).toLocaleString(undefined):'';const reply=t.adminReply?('<p><b style="color:#ffe184">رد الإدارة:</b> '+t.adminReply+'</p>'):'';return '<div class="ticket-card"><div class="ticket-top"><h4>'+escapeHtml(t.title||'طلب دعم')+'</h4><span class="badge '+ticketStatusClass(t.status)+'">'+ticketStatusLabel(t.status)+'</span></div><p>'+escapeHtml(t.message||'')+'</p>'+reply+'<p>القسم: '+escapeHtml(t.categoryLabel||t.category||'عام')+' — '+dt+'</p></div>'}).join('')}
     function escapeHtml(x){return String(x||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
-    $('sendSupportBtn').onclick=async()=>{if(!currentUser||!currentProfile)return toast('سجل الدخول أولًا');const title=$('supportTitle').value.trim(),message=$('supportMessage').value.trim(),cat=$('supportCategory').value,catLabel=$('supportCategory').options[$('supportCategory').selectedIndex].text;if(title.length<3)return toast('اكتب عنوان واضح للتذكرة');if(message.length<10)return toast('اكتب تفاصيل أكثر حتى يقدر الأدمن يساعدك');const id=push(ref(db,'support_tickets/'+currentUser.uid)).key;const data={id,uid:currentUser.uid,email:currentUser.email||'',name:currentProfile.name||'',category:cat,categoryLabel:catLabel,title,message,status:'open',adminReply:'',createdAt:Date.now(),updatedAt:Date.now()};const updates={};updates['support_tickets/'+currentUser.uid+'/'+id]=data;updates['admin_support_tickets/'+id]=data;const now=Date.now();updates['admin_notifications/'+now]={type:'support',uid:currentUser.uid,email:currentUser.email||'',text:'تذكرة دعم جديدة: '+title,createdAt:now,status:'new'};queueGmailAlert(updates,'support_'+id,'support_new','تذكرة دعم جديدة','وصلت تذكرة دعم جديدة بعنوان: '+title+' من '+(currentUser.email||'مستخدم')+'.',{requestId:id,uid:currentUser.uid,email:currentUser.email||'',category:catLabel});try{await update(ref(db),updates);$('supportTitle').value='';$('supportMessage').value='';toast('تم إرسال تذكرة الدعم بنجاح')}catch(e){console.error(e);toast('فشل إرسال التذكرة: '+(e.code||e.message))}}
+    let supportRequestId='',supportRequestContent='';
+    $('sendSupportBtn').onclick=async()=>{
+      const btn=$('sendSupportBtn');
+      if(btn.disabled)return;
+      if(!currentUser)return toast('سجل الدخول أولًا');
+      const title=$('supportTitle').value.trim(),message=$('supportMessage').value.trim(),category=$('supportCategory').value;
+      if(title.length<3)return toast('اكتب عنوان واضح للتذكرة');
+      if(message.length<10)return toast('اكتب تفاصيل أكثر حتى يقدر الأدمن يساعدك');
+      const content=JSON.stringify({title,message,category});
+      if(!supportRequestId||content!==supportRequestContent){supportRequestId=adnorSecureRequestId('support');supportRequestContent=content}
+      btn.disabled=true;
+      try{
+        const response=await adnorApiFetch('/support/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,message,category,requestId:supportRequestId})});
+        await adnorReadApiJson(response);
+        $('supportTitle').value='';$('supportMessage').value='';
+        supportRequestId='';supportRequestContent='';
+        toast('تم إرسال تذكرة الدعم بنجاح');
+      }catch(e){console.error('Support ticket submission failed',e);toast('تعذر إرسال التذكرة. حاول مجددًا.')}
+      finally{btn.disabled=false}
+    };
 
     function normalizeContactUrl(id,url,subtitle){
       const raw=String(url||'').trim();

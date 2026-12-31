@@ -2829,6 +2829,7 @@ function setCurrentPrize(type){
         if(currentUser&&currentUser.uid===user.uid){
           currentProfile={...(currentProfile||{}),...(profile||{})};
           renderProfile();
+          setTimeout(()=>processPendingReferralAfterLogin(),300);
         }
       }catch(e){
         console.warn('profile sync skipped; user stays logged in',e);
@@ -3707,11 +3708,14 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
         });
       }catch(e){console.warn('referral daily slot rollback failed',e)}
     }
+    let referralApplyInFlight=false;
     async function applyReferralCode(codeOverride='',opts={}){
       if(!currentUser||!currentProfile){referralStatus('سجل الدخول أولًا.',opts);return false}
       const code=cleanRefCode(codeOverride||$('applyRefCodeInput')?.value||getPendingReferralCode()||'');
       if(!code){referralStatus('اكتب كود الدعوة.',opts);return false}
-      if(currentProfile.referredBy||currentProfile.referredByUid){referralStatus('هذا الحساب استفاد من دعوة سابقًا.',opts);clearPendingReferralCode();return false}
+      if(referralApplyInFlight)return false;
+      if((currentProfile.referredBy||currentProfile.referredByUid)&&String(currentProfile.referredBy||'').toUpperCase()!==code){referralStatus('هذا الحساب استفاد من دعوة سابقًا.',opts);clearPendingReferralCode();return false}
+      referralApplyInFlight=true;
       try{
         await adnorPrepareGameAccount(false).catch(()=>null);
         const publicId=adnorPublicIdOf(currentProfile||{});
@@ -3735,12 +3739,14 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
         const rewardText=data.referral?.newUserRewardText||referralRewardText(referralRewardFromRecord(data.referral||{},'newUser'));
         referralStatus('تم تفعيل كود الدعوة وإضافة '+rewardText+'.',opts);
         if(!opts.silent)toast('تمت إضافة مكافأة الدعوة: '+rewardText);
+        try{const url=new URL(location.href);if(url.searchParams.has('ref')){url.searchParams.delete('ref');history.replaceState(null,'',url.href)}}catch{}
         return !!data.ok;
       }catch(e){
         console.error('secure referral apply failed',e);
         referralStatus(e.message||'تعذر تفعيل كود الدعوة.',{toast:!opts.silent});
+        if(opts.auto)toast(e.message||'تعذر تفعيل الدعوة، راجع حسابي');
         return false;
-      }
+      }finally{referralApplyInFlight=false;}
     }
     async function autoApplyPendingReferral(){
       if(!currentUser||!currentProfile)return false;
@@ -3757,9 +3763,9 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
         if(!currentUser||!currentProfile)return false;
         const code=getPendingReferralCode()||cleanRefCode(new URLSearchParams(location.search).get('ref')||'');
         if(!code)return false;
-        if(currentProfile.referredBy||currentProfile.referredByUid){clearPendingReferralCode();return false}
+        if((currentProfile.referredBy||currentProfile.referredByUid)&&String(currentProfile.referredBy||'').toUpperCase()!==code){clearPendingReferralCode();return false}
         const ok=await applyReferralCode(code,{silent:true,auto:true});
-        if(ok)return true;
+        return ok;
       }
       return false;
     }
@@ -6888,7 +6894,7 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
   const panel=by('depositBonusPanel'),box=by('depositBonusOptions');if(!panel||!box||!choice)return;
   const percentages=c?.enabled&&Array.isArray(c.percentages)?c.percentages:[];
   const signature=JSON.stringify(percentages);if(signature===lastConfig)return;lastConfig=signature;
-  if(!percentages.length){panel.hidden=true;choice.value='0';hint();return;}
+  if(!percentages.length){panel.hidden=false;choice.value='0';box.replaceChildren();by('depositBonusHint').textContent='لا توجد عروض بونص مفعّلة حاليًا.';return;}
   if(!percentages.includes(Number(choice.value)))choice.value='0';
   box.replaceChildren();
   [0,...percentages].forEach(p=>{

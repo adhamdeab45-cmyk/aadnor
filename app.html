@@ -2006,7 +2006,7 @@ function setCurrentPrize(type){
     import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js';
     import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 
-    const firebaseConfig={apiKey:"AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g",authDomain:"adhamnnn-8a4d2.firebaseapp.com",databaseURL:"https://adhamnnn-8a4d2-default-rtdb.firebaseio.com",projectId:"adhamnnn-8a4d2",storageBucket:"adhamnnn-8a4d2.firebasestorage.app",messagingSenderId:"812431761704",appId:"1:812431761704:web:2b85a0532574cc4378301d",measurementId:"G-59WKJBRDG8"};
+    const firebaseConfig={apiKey:"AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g",authDomain:(location.hostname==='adnor.vip'?'adnor.vip':'adhamnnn-8a4d2.firebaseapp.com'),databaseURL:"https://adhamnnn-8a4d2-default-rtdb.firebaseio.com",projectId:"adhamnnn-8a4d2",storageBucket:"adhamnnn-8a4d2.firebasestorage.app",messagingSenderId:"812431761704",appId:"1:812431761704:web:2b85a0532574cc4378301d",measurementId:"G-59WKJBRDG8"};
     const ADMIN_EMAILS=['adhamdeab2@gmail.com','adhamdeab45@gmail.com'];
     // ADNOR V157 ADMIN EMAIL LOCK: لا نعتمد على isAdmin من قاعدة البيانات؛ الأدمن فقط بالإيميلات الرسمية.
     const ADMIN_EMAIL=ADMIN_EMAILS[0];
@@ -6730,7 +6730,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
 <script id="adnor-v196-energy-js" type="module">
   import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
   import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-  const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
+  const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:(location.hostname==='adnor.vip'?'adnor.vip':'adhamnnn-8a4d2.firebaseapp.com'),databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
   const fb=getApps().length?getApp():initializeApp(cfg),energyAuth=getAuth(fb),API='https://adnor-api.onrender.com';
   const $=id=>document.getElementById(id);let energyUser=null,energyData=null,timerHandle=null;
   function msg(text,bad=false){const el=$('energyMessage');if(!el)return;el.textContent=text||'';el.classList.toggle('bad',!!bad)}
@@ -6748,7 +6748,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
 <script id="adnor-v198-exchange-js" type="module">
   import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
   import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-  const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
+  const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:(location.hostname==='adnor.vip'?'adnor.vip':'adhamnnn-8a4d2.firebaseapp.com'),databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'};
   const fb=getApps().length?getApp():initializeApp(cfg),auth=getAuth(fb),API='https://adnor-api.onrender.com';
   const $=id=>document.getElementById(id),qa=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
   let user=null,market=null,account=null,interval='1m',side='buy',orderType='market',pollTimer=null,chartState={candles:[],hover:-1};
@@ -6828,7 +6828,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
 
 <script type="module" id="adnor-v206-global-identity">
 import{initializeApp,getApps,getApp}from'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';import{getDatabase,ref,onValue}from'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
-const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'},fb=getApps().length?getApp():initializeApp(cfg),db=getDatabase(fb);
+const cfg={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:(location.hostname==='adnor.vip'?'adnor.vip':'adhamnnn-8a4d2.firebaseapp.com'),databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d'},fb=getApps().length?getApp():initializeApp(cfg),db=getDatabase(fb);
 function apply(c={}){const brand=c.brandName||'ADNOR GLOBAL',short=c.brandShort||'ADNOR',tag=c.brandTagline||'GLOBAL DIGITAL PLATFORM';document.title=brand+' | تطبيق الأعضاء';document.querySelectorAll('.v195-desktop-logo b').forEach(e=>e.textContent=short);document.querySelectorAll('.v195-desktop-logo span').forEach(e=>e.textContent=tag);const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local';const row=document.querySelector('#v195NextDrawName')?.parentElement?.querySelector('small');if(row){const d=c.dailyNextDraw?new Date(c.dailyNextDraw):null;if(d&&!Number.isNaN(d.getTime()))row.textContent='UTC '+d.toLocaleString('en-GB',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+' • محلي '+d.toLocaleString(undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});else row.textContent=(c.dailyDrawTime||'20:00 UTC')+' • '+zone}document.getElementById('adnorGlobalBadge')?.remove()}
 onValue(ref(db,'public_site/config'),s=>apply(s.val()||{}));
 </script>

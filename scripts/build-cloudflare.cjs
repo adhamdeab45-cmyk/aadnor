@@ -10,7 +10,7 @@ const publicFiles = [
   'app-desktop.png', 'app-mobile.png', 'apple-touch-icon.png', 'favicon.svg',
   'icon-192.png', 'icon-512.png', 'icon-96.png', 'icon-maskable-512.png',
   'install-app.js', 'service-worker.js', 'manifest.webmanifest',
-  'robots.txt', 'sitemap.xml', 'version.json'
+  'robots.txt', 'sitemap.xml', 'version.json', '_headers'
 ];
 
 // Validate the public asset allowlist used by Wrangler.

@@ -270,7 +270,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { getDatabase, ref, get, set, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
 
-const firebaseConfig={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:'adhamnnn-8a4d2.firebaseapp.com',databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d',measurementId:'G-59WKJBRDG8'};
+const firebaseConfig={apiKey:'AIzaSyC3QDYwjgPWHkd8hM9l1RNpUIzdywOwv1g',authDomain:(location.hostname==='adnor.vip'?'adnor.vip':'adhamnnn-8a4d2.firebaseapp.com'),databaseURL:'https://adhamnnn-8a4d2-default-rtdb.firebaseio.com',projectId:'adhamnnn-8a4d2',storageBucket:'adhamnnn-8a4d2.firebasestorage.app',messagingSenderId:'812431761704',appId:'1:812431761704:web:2b85a0532574cc4378301d',measurementId:'G-59WKJBRDG8'};
 const API='https://adnor-api.onrender.com';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),googleProvider=new GoogleAuthProvider();
 googleProvider.setCustomParameters({prompt:'select_account'});

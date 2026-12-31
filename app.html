@@ -3504,7 +3504,7 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
 
     function makeRefCode(user){const base=(user.displayName||user.email||'ADNOR').replace(/[^a-zA-Z0-9]/g,'').slice(0,5).toUpperCase()||'ADNOR';return (base+String(user.uid||Date.now()).slice(-5)).toUpperCase()}
     function cleanRefCode(code){return String(code||'').trim().replace(/[^a-zA-Z0-9_-]/g,'').toUpperCase().slice(0,24)}
-    function getReferralLink(){const code=currentProfile?.refCode||'';return location.origin+location.pathname+'?ref='+encodeURIComponent(code)}
+    function getReferralLink(){const code=String(currentProfile?.refCode||currentProfile?.referralCode||'').trim();return code?location.origin+'/?ref='+encodeURIComponent(code):''}
     function referralTypeLabel(type){return {bonus:'بونص',real:'رصيد حقيقي',tickets:'تذاكر يانصيب',wheelSpins:'لفات عجلة'}[type]||'بونص'}
     function normalizeReferralReward(settings,target){
       settings=settings||{}; target=target==='referrer'?'referrer':'newUser';
@@ -4008,7 +4008,7 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
     if($('selfStopClearBtn'))$('selfStopClearBtn').onclick=()=>setSelfExclusion(0);
     if($('copyRefCodeBtn'))$('copyRefCodeBtn').onclick=()=>copyText(currentProfile?.refCode||'');
     if($('copyRefLinkBtn'))$('copyRefLinkBtn').onclick=()=>copyText(getReferralLink());
-    if($('shareRefTelegramBtn'))$('shareRefTelegramBtn').onclick=()=>{const txt='انضم إلى ADNOR من رابط دعوتي: '+getReferralLink();window.open('https://t.me/share/url?url='+encodeURIComponent(getReferralLink())+'&text='+encodeURIComponent(txt),'_blank')};
+    if($('shareRefTelegramBtn'))$('shareRefTelegramBtn').onclick=()=>{if(!getReferralLink())return toast('رابط الدعوة غير جاهز بعد');const txt='انضم إلى ADNOR من رابط دعوتي: '+getReferralLink();window.open('https://t.me/share/url?url='+encodeURIComponent(getReferralLink())+'&text='+encodeURIComponent(txt),'_blank')};
     if($('applyRefCodeBtn'))$('applyRefCodeBtn').onclick=()=>applyReferralCode();try{capturePendingReferralCode()}catch(e){}
     capturePendingReferralCode();
     if($('saveReferralSettingsBtn'))$('saveReferralSettingsBtn').onclick=saveReferralAdminSettings;

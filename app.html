@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 
-<html dir="rtl" lang="ar">
+<html dir="ltr" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0" name="viewport"/>
-<title>ADNOR GLOBAL | التطبيق الملكي وADN Exchange</title>
+<title>ADNOR GLOBAL | Royal App and ADN Exchange</title>
 <meta content="#071224" name="theme-color"/>
-<meta content="تطبيق ADNOR الملكي للسحوبات والألعاب والمحفظة وسوق ADN Exchange الحقيقي." name="description"/>
+<meta content="The ADNOR app for draws, games, wallet, and the ADN Exchange market." name="description"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link href="apple-touch-icon.png" rel="apple-touch-icon"/>
 <!-- V204_MASTER_AUDIT_SECURE_FINANCE_REFERRALS: masks referral emails for referrer without database cleanup loops. -->
@@ -2773,19 +2773,19 @@ function setCurrentPrize(type){
 
 
     /* ADNOR V101 - User Settings Center */
-    const V101_DEFAULT_PREFS={soundMuted:false,theme:'dark',language:'ar'};
+    const V101_DEFAULT_PREFS={soundMuted:false,theme:'dark',language:'en'};
     const V101_LANG={
       ar:{settingsLabel:'الضبط والإعدادات',settingsTitle:'SETTINGS',settingsSub:'تحكم بالصوت، اللغة، المظهر، وملفك الشخصي.',soundTitle:'الصوت والمظهر',soundDesc:'اضبط إعدادات التطبيق بالطريقة التي تناسبك.',muteText:'كتم الصوت',muteSub:'إيقاف أصوات البطاقات والعجلة والألعاب',themeText:'الوضع الليلي / النهاري',themeSub:'اختر شكل الواجهة',langText:'اللغة',langSub:'العربية، الإنجليزية، التركية',profileTitle:'الملف الشخصي',profileDesc:'غيّر اسمك وصورتك التي تظهر داخل ADNOR.',nameLabel:'اسم العرض',avatarPick:'اختيار صورة للملف الشخصي',save:'حفظ الإعدادات',account:'فتح حسابي',hint:'الإعدادات محفوظة على جهازك وداخل حسابك عندما تكون مسجّل الدخول.',saved:'تم حفظ الإعدادات',photoSaved:'تم حفظ صورة الملف الشخصي',photoFail:'تعذر حفظ الصورة',navLottery:'اليانصيب',navGames:'الألعاب',navWallet:'المحفظة',navAccount:'حسابي',drawerSettings:'⚙️ الضبط والإعدادات',drawerResults:'🏆 النتائج وتذاكري',drawerVip:'👑 VIP الملكي',drawerSupport:'💬 الدعم الفني',drawerAi:'🤖 مساعد ADNOR الذكي',drawerLogout:'🚪 تسجيل الخروج'},
       en:{settingsLabel:'Settings',settingsTitle:'SETTINGS',settingsSub:'Control sound, language, theme, and profile.',soundTitle:'Sound & appearance',soundDesc:'Adjust the app experience your way.',muteText:'Mute sound',muteSub:'Turn off ticket, wheel, and game sounds',themeText:'Dark / light mode',themeSub:'Choose the interface style',langText:'Language',langSub:'Arabic, English, Turkish',profileTitle:'Profile',profileDesc:'Change your name and profile picture inside ADNOR.',nameLabel:'Display name',avatarPick:'Choose profile picture',save:'Save settings',account:'Open account',hint:'Settings are saved on this device and in your account when signed in.',saved:'Settings saved',photoSaved:'Profile picture saved',photoFail:'Could not save photo',navLottery:'Lottery',navGames:'Games',navWallet:'Wallet',navAccount:'Account',drawerSettings:'⚙️ Settings',drawerResults:'🏆 Results & tickets',drawerVip:'👑 Royal VIP',drawerSupport:'💬 Support',drawerAi:'🤖 ADNOR Assistant',drawerLogout:'🚪 Logout'},
       tr:{settingsLabel:'Ayarlar',settingsTitle:'SETTINGS',settingsSub:'Ses, dil, tema ve profil ayarlarını yönet.',soundTitle:'Ses ve görünüm',soundDesc:'Uygulama deneyimini istediğin gibi ayarla.',muteText:'Sesi kapat',muteSub:'Bilet, çark ve oyun seslerini kapat',themeText:'Gece / gündüz modu',themeSub:'Arayüz stilini seç',langText:'Dil',langSub:'Arapça, İngilizce, Türkçe',profileTitle:'Profil',profileDesc:'ADNOR içinde adını ve profil resmini değiştir.',nameLabel:'Görünen ad',avatarPick:'Profil resmi seç',save:'Ayarları kaydet',account:'Hesabımı aç',hint:'Ayarlar cihazında ve giriş yaptıysan hesabında saklanır.',saved:'Ayarlar kaydedildi',photoSaved:'Profil resmi kaydedildi',photoFail:'Fotoğraf kaydedilemedi',navLottery:'Çekiliş',navGames:'Oyunlar',navWallet:'Cüzdan',navAccount:'Hesabım',drawerSettings:'⚙️ Ayarlar',drawerResults:'🏆 Sonuçlar ve biletler',drawerVip:'👑 Royal VIP',drawerSupport:'💬 Destek',drawerAi:'🤖 ADNOR Asistanı',drawerLogout:'🚪 Çıkış'}
     };
     function v101LocalPrefs(){try{return JSON.parse(localStorage.getItem('adnor_user_settings')||'{}')}catch(e){return {}}}
-    function v101Prefs(){const saved=v101LocalPrefs();const profile=(currentProfile&&currentProfile.userSettings)||{};return Object.assign({},V101_DEFAULT_PREFS,saved,profile)}
+    function v101Prefs(){const saved=v101LocalPrefs();const profile=(currentProfile&&currentProfile.userSettings)||{};const prefs=Object.assign({},V101_DEFAULT_PREFS,profile,saved);const selected=localStorage.getItem('adnorPublicLang')||localStorage.getItem('adnor_lang');if(['ar','en','tr'].includes(selected))prefs.language=selected;return prefs}
     function v101SetText(id,value){const el=$(id);if(el)el.textContent=value}
-    function v101ApplyLanguage(lang){lang=['ar','en','tr'].includes(lang)?lang:'ar';const t=V101_LANG[lang]||V101_LANG.ar;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dataset.adnorLang=lang;v101SetText('v101SettingsLabel',t.settingsLabel);v101SetText('v101SettingsTitle',t.settingsTitle);v101SetText('v101SettingsSub',t.settingsSub);v101SetText('v101SoundTitle',t.soundTitle);v101SetText('v101SoundDesc',t.soundDesc);v101SetText('v101MuteText',t.muteText);v101SetText('v101MuteSub',t.muteSub);v101SetText('v101ThemeText',t.themeText);v101SetText('v101ThemeSub',t.themeSub);v101SetText('v101LangText',t.langText);v101SetText('v101LangSub',t.langSub);v101SetText('v101ProfileTitle',t.profileTitle);v101SetText('v101ProfileDesc',t.profileDesc);v101SetText('v101NameLabel',t.nameLabel);v101SetText('v101AvatarPickText',t.avatarPick);v101SetText('v101SaveSettingsBtn',t.save);v101SetText('v101OpenAccountBtn',t.account);v101SetText('v101SettingsHint',t.hint);const nav=document.querySelectorAll('.bottom-nav .nav-btn span');if(nav[0])nav[0].textContent=t.navLottery;if(nav[1])nav[1].textContent=t.navGames;if(nav[2])nav[2].textContent=t.navWallet;if(nav[3])nav[3].textContent=t.navAccount;const drawer=document.querySelectorAll('#sideDrawer .drawer-link span:first-child');if(drawer[0])drawer[0].textContent=t.drawerSettings;if(drawer[1])drawer[1].textContent=t.drawerResults;if(drawer[2])drawer[2].textContent=t.drawerVip;if(drawer[3])drawer[3].textContent=t.drawerSupport;if(drawer[4])drawer[4].textContent=t.drawerAi;if(drawer[5])drawer[5].textContent=t.drawerLogout}
-    function v101ApplyPrefs(){const p=v101Prefs();localStorage.setItem('adnor_sound_muted',p.soundMuted?'1':'0');document.body.classList.toggle('adnor-day-mode',p.theme==='light');v101ApplyLanguage(p.language||'ar')}
-    function v101RenderSettings(){const p=v101Prefs();if($('v101MuteInput'))$('v101MuteInput').checked=!!p.soundMuted;if($('v101ThemeSelect'))$('v101ThemeSelect').value=p.theme||'dark';if($('v101LanguageSelect'))$('v101LanguageSelect').value=p.language||'ar';const nm=currentProfile?.name||currentProfile?.displayName||'مستخدم ADNOR';if($('v101DisplayNameInput'))$('v101DisplayNameInput').value=nm;const photo=currentProfile?.photoURL||'';const init=(nm||currentProfile?.email||'A').trim().charAt(0).toUpperCase()||'A';const av=$('v101AvatarPreview');if(av){av.textContent=photo?'':init;av.style.backgroundImage=photo?'url("'+photo.replaceAll('"','%22')+'")':''}v101ApplyPrefs()}
-    async function v101SaveUserSettings(){const prefs={soundMuted:!!$('v101MuteInput')?.checked,theme:$('v101ThemeSelect')?.value||'dark',language:$('v101LanguageSelect')?.value||'ar'};localStorage.setItem('adnor_user_settings',JSON.stringify(prefs));localStorage.setItem('adnor_sound_muted',prefs.soundMuted?'1':'0');const name=String($('v101DisplayNameInput')?.value||'').trim();const updates={userSettings:prefs,updatedAt:Date.now()};if(name&&name.length>=2){updates.name=name;updates.displayName=name}if(currentUser)await update(ref(db,'users/'+currentUser.uid),updates);v101ApplyPrefs();v101RenderSettings();toast((V101_LANG[prefs.language]||V101_LANG.ar).saved)}
+    function v101ApplyLanguage(lang){lang=['ar','en','tr'].includes(lang)?lang:'en';const t=V101_LANG[lang]||V101_LANG.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dataset.adnorLang=lang;v101SetText('v101SettingsLabel',t.settingsLabel);v101SetText('v101SettingsTitle',t.settingsTitle);v101SetText('v101SettingsSub',t.settingsSub);v101SetText('v101SoundTitle',t.soundTitle);v101SetText('v101SoundDesc',t.soundDesc);v101SetText('v101MuteText',t.muteText);v101SetText('v101MuteSub',t.muteSub);v101SetText('v101ThemeText',t.themeText);v101SetText('v101ThemeSub',t.themeSub);v101SetText('v101LangText',t.langText);v101SetText('v101LangSub',t.langSub);v101SetText('v101ProfileTitle',t.profileTitle);v101SetText('v101ProfileDesc',t.profileDesc);v101SetText('v101NameLabel',t.nameLabel);v101SetText('v101AvatarPickText',t.avatarPick);v101SetText('v101SaveSettingsBtn',t.save);v101SetText('v101OpenAccountBtn',t.account);v101SetText('v101SettingsHint',t.hint);const nav=document.querySelectorAll('.bottom-nav .nav-btn span');if(nav[0])nav[0].textContent=t.navLottery;if(nav[1])nav[1].textContent=t.navGames;if(nav[2])nav[2].textContent=t.navWallet;if(nav[3])nav[3].textContent=t.navAccount;const drawer=document.querySelectorAll('#sideDrawer .drawer-link span:first-child');if(drawer[0])drawer[0].textContent=t.drawerSettings;if(drawer[1])drawer[1].textContent=t.drawerResults;if(drawer[2])drawer[2].textContent=t.drawerVip;if(drawer[3])drawer[3].textContent=t.drawerSupport;if(drawer[4])drawer[4].textContent=t.drawerAi;if(drawer[5])drawer[5].textContent=t.drawerLogout}
+    function v101ApplyPrefs(){const p=v101Prefs();localStorage.setItem('adnor_sound_muted',p.soundMuted?'1':'0');document.body.classList.toggle('adnor-day-mode',p.theme==='light');v101ApplyLanguage(p.language||'en')}
+    function v101RenderSettings(){const p=v101Prefs();if($('v101MuteInput'))$('v101MuteInput').checked=!!p.soundMuted;if($('v101ThemeSelect'))$('v101ThemeSelect').value=p.theme||'dark';if($('v101LanguageSelect'))$('v101LanguageSelect').value=p.language||'en';const nm=currentProfile?.name||currentProfile?.displayName||'مستخدم ADNOR';if($('v101DisplayNameInput'))$('v101DisplayNameInput').value=nm;const photo=currentProfile?.photoURL||'';const init=(nm||currentProfile?.email||'A').trim().charAt(0).toUpperCase()||'A';const av=$('v101AvatarPreview');if(av){av.textContent=photo?'':init;av.style.backgroundImage=photo?'url("'+photo.replaceAll('"','%22')+'")':''}v101ApplyPrefs()}
+    async function v101SaveUserSettings(){const prefs={soundMuted:!!$('v101MuteInput')?.checked,theme:$('v101ThemeSelect')?.value||'dark',language:$('v101LanguageSelect')?.value||'en'};localStorage.setItem('adnor_user_settings',JSON.stringify(prefs));localStorage.setItem('adnor_lang',prefs.language);localStorage.setItem('adnorPublicLang',prefs.language);localStorage.setItem('adnor_sound_muted',prefs.soundMuted?'1':'0');const name=String($('v101DisplayNameInput')?.value||'').trim();const updates={userSettings:prefs,updatedAt:Date.now()};if(name&&name.length>=2){updates.name=name;updates.displayName=name}if(currentUser)await update(ref(db,'users/'+currentUser.uid),updates);v101ApplyPrefs();v101RenderSettings();toast((V101_LANG[prefs.language]||V101_LANG.en).saved)}
     function v101ResizeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('read failed'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('image failed'));img.onload=()=>{const size=256;const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d');const side=Math.min(img.width,img.height);const sx=(img.width-side)/2, sy=(img.height-side)/2;ctx.fillStyle='#050b16';ctx.fillRect(0,0,size,size);ctx.drawImage(img,sx,sy,side,side,0,0,size,size);resolve(canvas.toDataURL('image/jpeg',0.76))};img.src=reader.result};reader.readAsDataURL(file)})}
     async function v101SaveAvatarFile(file){if(!currentUser)return toast('سجل الدخول أولًا');if(!file)return;try{if(file.size>5*1024*1024)return toast('الصورة كبيرة جدًا، اختر صورة أقل من 5MB');const dataUrl=await v101ResizeImage(file);await update(ref(db,'users/'+currentUser.uid),{photoURL:dataUrl,updatedAt:Date.now()});if($('v101AvatarPreview')){$('v101AvatarPreview').style.backgroundImage='url("'+dataUrl+'")';$('v101AvatarPreview').textContent=''}toast((V101_LANG[v101Prefs().language]||V101_LANG.ar).photoSaved)}catch(e){console.error(e);toast((V101_LANG[v101Prefs().language]||V101_LANG.ar).photoFail)}}
 
@@ -4012,7 +4012,7 @@ function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$
     if($('v101OpenAccountBtn'))$('v101OpenAccountBtn').onclick=()=>showPage('account');
     if($('v101MuteInput'))$('v101MuteInput').onchange=()=>{localStorage.setItem('adnor_sound_muted',$('v101MuteInput').checked?'1':'0')};
     if($('v101ThemeSelect'))$('v101ThemeSelect').onchange=()=>{document.body.classList.toggle('adnor-day-mode',$('v101ThemeSelect').value==='light')};
-    if($('v101LanguageSelect'))$('v101LanguageSelect').onchange=()=>v101ApplyLanguage($('v101LanguageSelect').value||'ar');
+    if($('v101LanguageSelect'))$('v101LanguageSelect').onchange=()=>{const l=$('v101LanguageSelect').value||'en';localStorage.setItem('adnor_lang',l);localStorage.setItem('adnorPublicLang',l);v101ApplyLanguage(l)};
     if($('v101AvatarFileInput'))$('v101AvatarFileInput').onchange=e=>v101SaveAvatarFile(e.target.files&&e.target.files[0]);
     if($('saveDisplayNameBtn'))$('saveDisplayNameBtn').onclick=saveDisplayName;
     if($('copyAccountUidBtn'))$('copyAccountUidBtn').onclick=()=>copyText(adnorPublicIdLabel(currentProfile,currentUser?.uid));
@@ -5914,14 +5914,14 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
   function safeJson(v){try{return JSON.parse(v||'{}')||{}}catch(e){return {}}}
   function getPrefs(){return safeJson(localStorage.getItem('adnor_user_settings'))}
   function saveLang(lang){
-    lang=['ar','en','tr'].includes(lang)?lang:'ar';
+    lang=['ar','en','tr'].includes(lang)?lang:'en';
     const p=getPrefs(); p.language=lang;
     localStorage.setItem('adnor_user_settings',JSON.stringify(p));
     localStorage.setItem('adnor_lang',lang);
   }
   function currentLang(){
     const p=getPrefs();
-    return String(p.language||localStorage.getItem('adnor_lang')||'ar').toLowerCase();
+    return String(localStorage.getItem('adnorPublicLang')||localStorage.getItem('adnor_lang')||p.language||'en').toLowerCase();
   }
   function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
   const keyCache={};
@@ -5998,7 +5998,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     if(running) return;
     running=true;
     try{
-      lang=['ar','en','tr'].includes(lang)?lang:'ar';
+      lang=['ar','en','tr'].includes(lang)?lang:'en';
       saveLang(lang);
       document.documentElement.lang=lang;
       document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -6027,7 +6027,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     document.addEventListener('change',function(e){
       const el=e.target;
       if(el && (el.id==='v101LanguageSelect'||(el.matches&&el.matches('[data-language-select]')))){
-        applyLanguage(el.value||'ar',true);
+        applyLanguage(el.value||'en',true);
       }
     },true);
     // Translate only after navigation-like clicks, not every tiny click and not with MutationObserver.
@@ -6057,7 +6057,8 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
       "الصندوق اليومي":"Daily box","التسجيل اليومي":"Daily check-in","فتح الصندوق":"Open box","صندوق مغلق":"Closed box","مكافأة اليوم":"Today’s reward","تم استلام":"Claimed","استلام":"Claim","عد غدًا":"Come back tomorrow",
       "الدعوات":"Referrals","نظام الدعوات":"Referral system","كود الدعوة":"Referral code","رابط الدعوة":"Referral link","نسخ رابط الدعوة":"Copy referral link","دعوات ناجحة":"Successful referrals","أرباحك من الدعوات":"Referral earnings",
       "لوحة التحكم":"Dashboard","الأدمن":"Admin","المستخدمين":"Users","الإدارة المالية":"Finance","يا نصيب":"Lottery","طرق الدفع":"Payment methods","طلبات الإيداع":"Deposit requests","طلبات السحب":"Withdrawal requests","المساعد الذكي":"Smart assistant","الإشعارات":"Notifications","تنبيهات":"Alerts",
-      "لا توجد بيانات":"No data","لا توجد نتائج":"No results","لا توجد إشعارات بعد":"No notifications yet","جارٍ التحميل":"Loading","بانتظار التحميل":"Waiting to load","جديد":"New","نشط":"Active","متوقف":"Off","مفعّل":"On","غير مفعّل":"Off"
+       "لا توجد بيانات":"No data","لا توجد نتائج":"No results","لا توجد إشعارات بعد":"No notifications yet","جارٍ التحميل":"Loading","بانتظار التحميل":"Waiting to load","جديد":"New","نشط":"Active","متوقف":"Off","مفعّل":"On","غير مفعّل":"Off",
+       "أهلاً بك في قصر ADNOR":"Welcome to the ADNOR Palace","كل شيء أمامك بوضوح: رصيدك، السحب القادم، تذاكرك، الألعاب والدعم.":"Everything at a glance: your balance, next draw, tickets, games, and support.","أهلًا":"Welcome","أهلاً":"Welcome","رقم حسابك":"Your account ID","تسجيل الدخول وشحن الوكيل وعمليات السيرفر المحمية تعمل عبر ADNOR API.":"Sign-in, agent top-ups, and protected server operations run through the ADNOR API.","أهلًا بك في ADNOR. اسألني مثلًا: كيف يصير السحب؟ كيف أعمل إيداع؟ كم مدة السحب؟ أين أتابع المنصة؟":"Welcome to ADNOR. Ask me about draws, deposits, withdrawals, tickets, or the platform.","مستخدم ADNOR":"ADNOR member","مستخدم":"User"
     },
     tr:{
       "إيداع USD تلقائي":"Otomatik USD yatırma","أرسل USDT على شبكة TRC20، والسيرفر يضيف الرصيد الحقيقي تلقائيًا بدون موافقة الإدارة.":"USDT'yi TRC20 ağıyla gönderin; sunucu gerçek bakiyeyi yönetici onayı olmadan otomatik ekler.","طريقة الإيداع الوحيدة:":"Tek yatırma yöntemi:","أنشئ الطلب، ثم أرسل أي مبلغ لا يقل عن الحد الأدنى. الرصيد يضاف حسب المبلغ الذي وصل فعليًا.":"Önce talebi oluşturun, sonra gösterilen tam tutarı gönderin.","المبلغ الذي تريد إضافته بالدولار":"Eklenecek USD tutarı","إنشاء طلب الإيداع":"Yatırma talebi oluştur","أرسل هذا المبلغ بالضبط":"Bu tam tutarı gönder","عنوان محفظة ADNOR — TRC20":"ADNOR cüzdan adresi — TRC20","سيُضاف إلى رصيدك الحقيقي":"Gerçek bakiyenize eklenecek","نسخ":"Kopyala","مهم: اختر شبكة":"Önemli: ağ olarak","فقط، وأرسل المبلغ الدقيق كاملًا. آخر الأرقام الصغيرة هي رمز تحقق تلقائي للطلب.":"seçin ve tam tutarı eksiksiz gönderin. Sondaki küçük rakamlar otomatik doğrulama kodudur.","صلاحية الطلب:":"Talep süresi:","بانتظار وصول التحويل المؤكد على شبكة TRON...":"TRON ağında onaylı transfer bekleniyor...","تحقق الآن":"Şimdi kontrol et","طلب جديد":"Yeni talep","جاري إنشاء طلب إيداع آمن...":"Güvenli yatırma talebi oluşturuluyor...","تم إنشاء طلب الإيداع. أرسل المبلغ الدقيق الظاهر.":"Yatırma talebi oluşturuldu. Gösterilen tam tutarı gönderin.","جاري فحص شبكة TRON...":"TRON ağı kontrol ediliyor...","لم يصل التحويل المؤكد بعد. انتظر قليلًا ثم اضغط تحقق.":"Onaylı transfer henüz gelmedi. Biraz bekleyip tekrar kontrol edin.","تم الإيداع تلقائيًا بنجاح":"Otomatik yatırma başarıyla tamamlandı","تم التأكيد تلقائيًا":"Otomatik onaylandı","انتهت مهلة الطلب. أنشئ طلبًا جديدًا ولا ترسل على الطلب القديم.":"Talebin süresi doldu. Yeni talep oluşturun ve eski talebe gönderim yapmayın.","أقل إيداع هو 5 USD":"Minimum yatırma 5 USD",
@@ -6081,8 +6082,8 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
 
   function safeJson(v){try{return JSON.parse(v||'{}')||{}}catch(e){return {}}}
   function prefs(){return safeJson(localStorage.getItem('adnor_user_settings'))}
-  function lang(){const p=prefs();return String(p.language||localStorage.getItem('adnor_lang')||'ar').toLowerCase()}
-  function setLang(l){l=['ar','en','tr'].includes(l)?l:'ar';const p=prefs();p.language=l;localStorage.setItem('adnor_user_settings',JSON.stringify(p));localStorage.setItem('adnor_lang',l)}
+  function lang(){const p=prefs();return String(localStorage.getItem('adnorPublicLang')||localStorage.getItem('adnor_lang')||p.language||'en').toLowerCase()}
+  function setLang(l){l=['ar','en','tr'].includes(l)?l:'en';const p=prefs();p.language=l;localStorage.setItem('adnor_user_settings',JSON.stringify(p));localStorage.setItem('adnor_lang',l);localStorage.setItem('adnorPublicLang',l)}
   function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
   function keys(l){const d=EXTRA[l]||{};return Object.keys(d).sort((a,b)=>b.length-a.length)}
   function tx(s,l){
@@ -6145,7 +6146,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     if(runLock) return;
     runLock=true;
     try{
-      const l=['ar','en','tr'].includes(lang())?lang():'ar';
+      const l=['ar','en','tr'].includes(lang())?lang():'en';
       lastLang=l; setLang(l);
       document.documentElement.lang=l; document.documentElement.dir=l==='ar'?'rtl':'ltr';
       if(document.body){document.body.dir=l==='ar'?'rtl':'ltr';document.body.dataset.adnorLang=l;document.body.classList.toggle('adnor-ltr',l!=='ar');}
@@ -6167,7 +6168,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     document.addEventListener('change',function(e){
       const el=e.target;
       if(el && (el.id==='v101LanguageSelect'||(el.matches&&el.matches('[data-language-select],select[name="language"]')))){
-        setLang(el.value||'ar'); burst(true);
+        setLang(el.value||'en'); burst(true);
       }else if(lang()!=='ar') schedule(false,220);
     },true);
     document.addEventListener('click',function(){ if(lang()!=='ar') burst(false); },true);
@@ -6535,7 +6536,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
   function q(s,r){return (r||document).querySelector(s)}
   function qa(s,r){return Array.from((r||document).querySelectorAll(s))}
   function labels(){
-    var lang=(document.body&&document.body.dataset&&document.body.dataset.adnorLang)||document.documentElement.lang||'ar';
+    var lang=(document.body&&document.body.dataset&&document.body.dataset.adnorLang)||document.documentElement.lang||'en';
     if(lang==='en') return {lottery:'Lottery',games:'Games',investment:'Invest',deposit:'Deposit',account:'Account'};
     if(lang==='tr') return {lottery:'Çekiliş',games:'Oyunlar',investment:'Yatırım',deposit:'Yatır',account:'Hesabım'};
     return {lottery:'اليانصيب',games:'الألعاب',investment:'الاستثمار',deposit:'الإيداع',account:'حسابي'};

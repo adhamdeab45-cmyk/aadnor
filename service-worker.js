@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='adnor-bilingual-v3';
+const CACHE='adnor-bilingual-v4';
 const SHELL=[
   '/', '/index.html', '/app.html', '/offline.html', '/manifest.webmanifest',
   '/favicon.svg', '/apple-touch-icon.png', '/terms.html', '/privacy.html', '/responsible-play.html',

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head><script>try{localStorage.setItem("adnorPublicLang","en");localStorage.setItem("adnor_lang","en")}catch{}</script><script src="english-ui.js?v=2"></script>
+<html lang="ar" dir="rtl">
+<head><script src="english-ui.js?v=3"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADNOR | Top Up Agent Portal</title>
+  <title>ADNOR | بوابة وكيل الشحن</title>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700;800;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root{--bg:#020a16;--card:#081a34;--gold:#ffd866;--gold2:#d89524;--line:rgba(255,216,102,.42);--txt:#ecf4ff;--muted:#aebbd0;--green:#4dffc6;--red:#ff6f7d;--blue:#91eaff}
@@ -13,32 +13,32 @@
 </head>
 <body>
   <main class="wrap">
-    <div class="top"><div><div class="brand">ADNOR</div><div class="mini">The freight forwarder's gate.</div></div><button id="logoutBtn" class="btn red hidden" style="width:auto;min-height:42px;padding:0 13px">Out.</button></div>
-    <section class="card hero"><div class="icon">💳</div><h1>ADNOR Top Up Agent</h1><p>Sign in with the agent account, then top up a user by public number or UID. Every operation is processed and recorded exclusively by the secure ADNOR server.</p></section>
+    <div class="top"><div><div class="brand">ADNOR</div><div class="mini">بوابة وكيل الشحن</div></div><button id="logoutBtn" class="btn red hidden" style="width:auto;min-height:42px;padding:0 13px">خروج</button></div>
+    <section class="card hero"><div class="icon">💳</div><h1>وكيل شحن ADNOR</h1><p>ادخل بحساب الوكيل، ثم اشحن المستخدم عبر الرقم العام أو UID. كل عملية تُنفّذ وتُسجّل حصريًا من سيرفر ADNOR الآمن.</p></section>
     <section class="card" id="loginCard">
-      <h2 style="color:#ffe184;font-size:21px">Recording of the agent's entry</h2>
-      <div class="field"><label>Entry or e-mail</label><div class="input"><span>📧</span><input id="loginEmail" type="text" autocomplete="username" placeholder="Agent username or email"></div></div>
-      <div class="field"><label>password</label><div class="input"><span>🔒</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div></div>
-      <button class="btn" id="loginBtn">Entry of the agent</button>
-      <div class="status" id="loginStatus">Use the username and password created by administration. Enter only the name, for example muhammed200400, without @adnor-agent.com.</div>
+      <h2 style="color:#ffe184;font-size:21px">تسجيل دخول الوكيل</h2>
+      <div class="field"><label>اسم الدخول أو الإيميل</label><div class="input"><span>📧</span><input id="loginEmail" type="text" autocomplete="username" placeholder="adhamagent أو agent@gmail.com"></div></div>
+      <div class="field"><label>كلمة السر</label><div class="input"><span>🔒</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div></div>
+      <button class="btn" id="loginBtn">دخول الوكيل</button>
+      <div class="status" id="loginStatus">استخدم اسم الدخول وكلمة السر التي أنشأها الأدمن. اكتب الاسم فقط مثل muhammed200400 بدون @adnor-agent.com.</div>
     </section>
     <section class="card hidden" id="dashboardCard">
-      <div class="profile"><div><b id="agentName">Freight forwarder</b><span id="agentEmail">—</span></div><div class="mini" id="agentState">Açık</div></div>
-      <div class="stats" style="margin-top:12px"><div class="stat"><span>Agent balance</span><b id="agentBalance">$0.00</b></div><div class="stat"><span>Total freight</span><b id="agentTotal">$0.00</b></div><div class="stat"><span>Charged today / Border</span><b id="agentDailyUsage">$0.00</b></div><div class="stat"><span>Freight for month/limit</span><b id="agentMonthlyUsage">$0.00</b></div></div>
+      <div class="profile"><div><b id="agentName">وكيل شحن</b><span id="agentEmail">—</span></div><div class="mini" id="agentState">مفعّل</div></div>
+      <div class="stats" style="margin-top:12px"><div class="stat"><span>رصيد الوكيل</span><b id="agentBalance">$0.00</b></div><div class="stat"><span>إجمالي الشحن</span><b id="agentTotal">$0.00</b></div><div class="stat"><span>شحن اليوم / الحد</span><b id="agentDailyUsage">$0.00</b></div><div class="stat"><span>شحن الشهر / الحد</span><b id="agentMonthlyUsage">$0.00</b></div></div>
     </section>
     <section class="card hidden" id="rechargeCard">
-      <h2 style="color:#ffe184;font-size:21px">User charge</h2>
-      <div class="field"><label>User number / UID internal / invitation code / mail</label><div class="input"><span>🆔</span><input id="targetId" placeholder="Public user number or UID"></div></div>
-      <button class="btn dark" id="findUserBtn">Pre-shipment user inspection</button>
+      <h2 style="color:#ffe184;font-size:21px">شحن مستخدم</h2>
+      <div class="field"><label>رقم المستخدم / UID داخلي / كود الدعوة / البريد</label><div class="input"><span>🆔</span><input id="targetId" placeholder="مثال: 100001 أو كود الدعوة"></div></div>
+      <button class="btn dark" id="findUserBtn">فحص المستخدم قبل الشحن</button>
       <div class="userbox" id="targetUserBox"><div class="user-info"><h3 id="targetUserName">—</h3><p id="targetUserInfo">—</p></div></div>
-      <div class="field"><label>USD tutarı</label><div class="input"><span>💵</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="Example: 50"></div></div>
-      <div class="field"><label>Optional note</label><div class="input textarea"><span>🧾</span><textarea id="note" placeholder="Example: Cash shipment"></textarea></div></div>
-      <button class="btn" id="rechargeBtn">Shipping implementation</button>
-      <div class="status" id="rechargeStatus">Shipment protected by server: the amount is deducted from the agent &amp;apos; s wallet and added to the user in one registered operation.</div>
+      <div class="field"><label>المبلغ بالدولار</label><div class="input"><span>💵</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="مثال: 50"></div></div>
+      <div class="field"><label>ملاحظة اختيارية</label><div class="input textarea"><span>🧾</span><textarea id="note" placeholder="مثال: شحن كاش"></textarea></div></div>
+      <button class="btn" id="rechargeBtn">تنفيذ الشحن</button>
+      <div class="status" id="rechargeStatus">الشحن محمي بالسيرفر: يُخصم المبلغ من محفظة الوكيل ويُضاف للمستخدم في عملية واحدة مسجّلة.</div>
     </section>
-    <section class="card hidden" id="logsCard"><h2 style="color:#ffe184;font-size:21px;margin-bottom:10px">My last ops.</h2><div class="logs" id="logsList"></div></section>
+    <section class="card hidden" id="logsCard"><h2 style="color:#ffe184;font-size:21px;margin-bottom:10px">آخر عملياتي</h2><div class="logs" id="logsList"></div></section>
   </main>
-  <div class="footerNav"><a href="index.html">Ana sayfa</a><button id="refreshBtn" type="button">Update</button></div>
+  <div class="footerNav"><a href="index.html">الرئيسية</a><button id="refreshBtn" type="button">تحديث</button></div>
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
   import {
@@ -276,7 +276,7 @@
       $('targetUserName').textContent = user.name || user.displayName || 'مستخدم ADNOR';
       $('targetUserInfo').textContent =
         `ID: ${user.publicId || user.userId || user.accountNumber || '—'}\n` +
-        `Internal UID: ${user.uid || '—'}` +
+        `UID داخلي: ${user.uid || '—'}\n` +
         `Email: ${user.email || '—'}\n` +
         `Real: ${money(user.realBalance)} | Bonus: ${money(user.bonusBalance)}`;
       setStatus('rechargeStatus', 'تم العثور على المستخدم. تأكد من الاسم قبل الشحن.', 'ok');
@@ -298,7 +298,7 @@
       return;
     }
 
-    if (!confirm(`Confirm top up of ${money(amount)} for user ${targetId}?`)) return;
+    if (!confirm(`تأكيد شحن ${money(amount)} للمستخدم: ${targetId}؟`)) return;
 
     try {
       $('rechargeBtn').disabled = true;
@@ -317,7 +317,7 @@
 
       setStatus(
         'rechargeStatus',
-        `Top up successful. Agent balance: ${money(result.agentAfter)} | User balance: ${money(result.userAfter)}.`,
+        `تم الشحن بنجاح. رصيد الوكيل: ${money(result.agentAfter)} | رصيد المستخدم: ${money(result.userAfter)}.`,
         'ok'
       );
 

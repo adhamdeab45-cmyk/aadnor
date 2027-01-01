@@ -3247,6 +3247,13 @@ function setCurrentPrize(type){
       void wheel.offsetWidth;
       return angle;
     }
+    function adnorWheelPending(value){
+      const key='adnor_wheel_pending_'+(auth.currentUser?.uid||'');
+      try{
+        if(arguments.length){if(value)sessionStorage.setItem(key,JSON.stringify(value));else sessionStorage.removeItem(key);return value}
+        return JSON.parse(sessionStorage.getItem(key)||'null');
+      }catch{return null}
+    }
     async function spinWheel(){
       if(isSpinning)return;
       if(!currentUser||!currentProfile)return toast('سجل الدخول أولًا');
@@ -3261,11 +3268,16 @@ function setCurrentPrize(type){
       $('wheelResultText').textContent='العجلة تدور الآن — يجري تثبيت النتيجة الآمنة بالخلفية...';
       const wheelStartedAt=performance.now();
       adnorV219StartWheelNow();
-      const requestId=adnorSecureRequestId('wheel');
+      // Reuse the same request after a lost response to avoid a second debit.
+      const previous=adnorWheelPending();
+      if(previous&&Number.isFinite(Number(previous.bet))&&previous.requestId){bet=Number(previous.bet);$('betAmount').value=bet}
+      const requestId=previous?.requestId||adnorSecureRequestId('wheel');
+      adnorWheelPending({requestId,bet});
       try{
         // Warm/repair the account in parallel. The secure request no longer waits for it.
         adnorPrepareGameAccount(false).catch(error=>console.warn('game account warmup skipped',error));
         const data=await adnorSecureWheelSpinRequest(bet,requestId),result=data.result||{};
+        adnorWheelPending(null);
         await new Promise(resolve=>setTimeout(resolve,Math.max(0,2600-(performance.now()-wheelStartedAt))));
         const currentAngle=adnorV219StopPreSpin();
         const idx=Math.max(0,Number(result.segmentIndex||0)),angle=360/Math.max(1,wheelSegments.length),segmentCenter=idx*angle+angle/2,targetMod=(360-segmentCenter)%360;
@@ -3287,6 +3299,7 @@ function setCurrentPrize(type){
         $('wheelResultText').textContent=win>0?'النتيجة '+(result.label||'')+' — الربح '+money(win)+' — الرصيد الجديد '+money(result.balanceAfter||0):'النتيجة '+(result.label||'')+' — لم تربح هذه الجولة.';
         if(win>0)adnorV97ShowEventModal({icon:'🏆',title:'نتيجة عجلة آمنة',message:'تم تحديد النتيجة وتحديث الرصيد من السيرفر.',confetti:true,rows:[{label:'النتيجة',value:result.label||''},{label:'قيمة اللعب',value:money(result.bet||bet)},{label:'الربح',value:money(win)},{label:'الرصيد الجديد',value:money(result.balanceAfter||0)},{label:'سرعة السيرفر',value:(Number(data.elapsedMs||0)/1000).toFixed(2)+' ثانية'}],okText:'استلام'});
       }catch(e){
+        if(['WHEEL_DISABLED','INVALID_BET','BET_BELOW_MINIMUM','BET_ABOVE_MAXIMUM','INSUFFICIENT_PLAYABLE_BALANCE','BONUS_PAYMENT_DISABLED','ACCOUNT_FROZEN'].includes(String(e?.code||'')))adnorWheelPending(null);
         console.error('SECURE_WHEEL_ERROR',e);adnorV219StopPreSpin();adnorV97StopSpinSound(false);
         const msg=e.message||'تعذر تنفيذ العجلة عبر السيرفر';$('wheelResultText').className='wheel-result lose';$('wheelResultText').textContent='تعذر تنفيذ الجولة — '+msg;toast(msg)
       }finally{isSpinning=false;$('spinWheelBtn').disabled=false}

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
-test('deposit picker only offers configured active methods and reveals selection',()=>{
+test('deposit picker offers visible active methods and blocks unconfigured submissions',()=>{
   const html=fs.readFileSync(require('node:path').join(__dirname,'app.html'),'utf8');
   const block=html.slice(html.indexOf('    function availableDepositMethods()'),html.indexOf("    $('sendDepositBtn').onclick"));
   class Element {
@@ -24,9 +24,33 @@ test('deposit picker only offers configured active methods and reveals selection
   option.onclick();
   assert.equal(elements.manualDepositCard.hidden,false);
   assert.equal(context.manualDepositMethod().id,'ok');
-  assert.equal(context.availableDepositMethods().length,2);
+  assert.equal(context.availableDepositMethods().length,3);
   elements.depositMethodChoices.children[0].children[1].onclick();
+  assert.equal(context.manualDepositMethod().id,'empty');
+  assert.equal(elements.sendDepositBtn.disabled,true);
+  elements.depositMethodChoices.children[0].children[2].onclick();
   assert.equal(context.manualDepositMethod().id,'bank');
   context.methods[3].address='';
-  assert.equal(context.availableDepositMethods().length,1);
+  assert.equal(context.availableDepositMethods().length,3);
+});
+
+test('withdrawal shows direct visible methods and opens the form',()=>{
+  const html=fs.readFileSync(require('node:path').join(__dirname,'app.html'),'utf8');
+  const block=html.slice(html.indexOf('    function renderMethods(){'),html.indexOf('    function getAgentContact'));
+  class Element {
+    constructor(){this.children=[];this.dataset={};this.classList={toggle:(k,v)=>this.hidden=v,add:()=>{}}}
+    replaceChildren(){this.children=[]}
+    append(x){this.children.push(x)}
+    setAttribute(k,v){this[k]=v}
+  }
+  const elements=Object.fromEntries(['withdrawMethods','withdrawFormBlock','withdrawMethodDetails'].map(id=>[id,new Element()]));
+  const ctx={document:{createElement:()=>new Element()},$:id=>elements[id],renderManualDepositMethod(){},clearWithdrawStatus(){},updateWithdrawReceiverFields(){},
+    adnorPaymentMethodsLoaded:true,withdrawMethod:'',methodAllowed:(m,mode)=>m.active!==false,
+    getMethod:id=>({id}),methods:[{id:'bank',name:'Bank'},{id:'sham',name:'Sham Cash',withdrawVisible:false},{id:'eth',name:'Ethereum'}]};
+  vm.runInNewContext(block,ctx);ctx.renderMethods();
+  assert.equal(elements.withdrawMethods.children.length,2);
+  assert.equal(elements.withdrawFormBlock.hidden,true);
+  elements.withdrawMethods.children[1].onclick();
+  assert.equal(ctx.withdrawMethod,'eth');
+  assert.equal(elements.withdrawFormBlock.hidden,false);
 });

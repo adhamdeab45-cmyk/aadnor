@@ -665,6 +665,7 @@
   .v76-daily-launcher .orb{width:34px!important;height:34px!important;font-size:19px!important;flex:0 0 34px!important;}
   .v76-daily-launcher span:not(.orb){font-size:12px!important;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .v76-daily-launcher small{font-size:9px!important;}
+  .v76-daily-launcher[hidden]{display:none!important}
   .v76-daily-launcher.v104-dragging{opacity:.9;transform:scale(1.03);}
   .v76-day-box span{font-size:8.5px!important;letter-spacing:0!important;}
   .v76-day-box .gift{animation:v104GiftFloat 2.2s ease-in-out infinite;}
@@ -1399,7 +1400,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <button aria-label="القائمة" class="v62-menu-btn" id="menuBtn">☰</button>
 <button aria-label="الإشعارات" class="hidden" id="bellBtn" type="button"><span class="notif-badge" id="notifBadge">0</span></button>
 </section>
-<button aria-label="التسجيل اليومي" class="v76-daily-launcher" id="dailyLoginLauncher" type="button">
+<button aria-label="التسجيل اليومي" class="v76-daily-launcher" id="dailyLoginLauncher" type="button" hidden>
 <span class="orb">🎁</span>
 <span>تسجيل يومي<small id="dailyLoginLauncherSub">7 صناديق أسبوعية</small></span>
 </button>
@@ -4741,18 +4742,30 @@ async function adminToggleVip(uid){const snap=await get(ref(db,'users/'+uid));co
     };
     let dailyLoginSettings=JSON.parse(JSON.stringify(defaultDailyLoginSettings));
     let dailyLoginSettingsUnsub=null;
+    let dailyLoginSettingsReady=false,dailyLoginTimer=null;
     function dlDaysArray(v){const arr=Array.isArray(v)?v:Object.values(v||{});const base=defaultDailyLoginSettings.days;return Array.from({length:7},(_,i)=>Object.assign({},base[i],arr[i]||{}, {value:Number((arr[i]||{}).value??base[i].value??0), enabled:(arr[i]||{}).enabled!==false}))}
     function mergeDailyLoginSettings(v){v=v||{};return {enabled:v.enabled!==false,title:String(v.title||defaultDailyLoginSettings.title),days:dlDaysArray(v.days)}}
-    function listenDailyLoginSettings(){if(dailyLoginSettingsUnsub)try{dailyLoginSettingsUnsub()}catch(e){};dailyLoginSettingsUnsub=onValue(ref(db,'system_settings/daily_login'),snap=>{dailyLoginSettings=mergeDailyLoginSettings(snap.val());renderDailyLogin();renderDailyLoginAdmin()})}
+    function listenDailyLoginSettings(){if(dailyLoginSettingsUnsub)try{dailyLoginSettingsUnsub()}catch(e){};dailyLoginSettingsUnsub=onValue(ref(db,'system_settings/daily_login'),snap=>{dailyLoginSettings=mergeDailyLoginSettings(snap.val());dailyLoginSettingsReady=true;renderDailyLogin();renderDailyLoginAdmin()})}
     onAuthStateChanged(auth,user=>{if(user)listenDailyLoginSettings()});
     function dlTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     function dlData(){return currentProfile?.dailyLogin||{}}
     function dlNextIndex(){return Math.max(0,Math.min(6,Number(dlData().nextIndex||0)%7))}
-    function dlClaimedToday(){return dlData().lastDate===dlTodayKey()}
+    function dlNextAvailableAt(){
+      const state=dlData(),lastAt=Number(state.lastAt||0);
+      let next=lastAt>0?lastAt+86400000:0;
+      if(!next && /^\d{4}-\d{2}-\d{2}$/.test(String(state.lastDate||''))){const start=Date.parse(state.lastDate+'T00:00:00+03:00');if(Number.isFinite(start))next=start+86400000}
+      try{if(currentUser)next=Math.max(next,Number(sessionStorage.getItem('adnor_daily_claim_'+currentUser.uid)||0))}catch{}
+      return next;
+    }
+    function dlClaimedToday(){return Date.now()<dlNextAvailableAt()}
     function dlTypeLabel(t){return {bonus:'بونص',real:'رصيد حقيقي',vip:'نقاط VIP',freeSpin:'لفة مجانية',coupon:'قسيمة / كود',none:'حظ أوفر'}[t]||'جائزة'}
     function dlRewardText(day){day=day||{};const t=day.type||'bonus',v=Number(day.value||0);if(t==='bonus')return money(v)+' بونص قابل للعب';if(t==='real')return money(v)+' رصيد حقيقي';if(t==='vip')return v+' نقطة VIP';if(t==='freeSpin')return v+' لفة مجانية';if(t==='coupon')return 'قسيمة: '+(day.coupon||'ADNOR');return 'حظ أوفر'}
     function renderDailyLogin(){
       const btn=$('dailyLoginLauncher');if(!btn)return;
+      clearTimeout(dailyLoginTimer);
+      const next=dlNextAvailableAt(),now=Date.now();
+      btn.hidden=!currentUser||!currentProfile||!dailyLoginSettingsReady||!dailyLoginSettings.enabled||next>now;
+      if(currentUser&&currentProfile&&dailyLoginSettingsReady&&dailyLoginSettings.enabled&&next>now)dailyLoginTimer=setTimeout(renderDailyLogin,Math.min(next-now+50,2147483647));
       const title=dailyLoginSettings.title||'تسجيل يومي';
       const span=btn.querySelector('span:not(.orb)');if(span)span.childNodes[0].nodeValue=title;
       const done=dlClaimedToday();btn.classList.toggle('ready',dailyLoginSettings.enabled&&!done);btn.classList.toggle('done',done);
@@ -4777,6 +4790,7 @@ async function adminToggleVip(uid){const snap=await get(ref(db,'users/'+uid));co
         const requestId=adnorSecureRequestId('daily_login');
         const response=await adnorApiFetch('/rewards/daily-login/claim',{method:'POST',headers:{'Content-Type':'application/json','X-Request-ID':requestId},body:JSON.stringify({requestId})});
         const data=await adnorReadApiJson(response);
+        try{sessionStorage.setItem('adnor_daily_claim_'+currentUser.uid,String(Number(data.nextAt||((Number(data.createdAt)||Date.now())+86400000))))}catch{}
         renderDailyLogin();await uiAlert('ربحت: '+(data.rewardText||'مكافأة اليوم')+'.','🎁 صندوق التسجيل اليومي');closeDailyLoginModal();
       }catch(e){console.error(e);toast(e.message||'فشل فتح صندوق اليوم')}finally{if(btn)btn.disabled=false}
     }
@@ -4793,6 +4807,7 @@ async function adminToggleVip(uid){const snap=await get(ref(db,'users/'+uid));co
       const data={enabled:$('dailyLoginEnabledInput')?.value!=='false',title:$('dailyLoginTitleInput')?.value||'تسجيل يومي',days,updatedAt:Date.now(),updatedBy:currentUser?.email||''};
       try{await set(ref(db,'system_settings/daily_login'),data);await set(ref(db,'finance_audit/'+Date.now()),{action:'daily_login_settings_saved',adminEmail:currentUser?.email||'',createdAt:Date.now(),note:'حفظ إعدادات التسجيل اليومي 7 صناديق'});toast('تم حفظ إعدادات التسجيل اليومي')}catch(e){console.error(e);toast('فشل حفظ التسجيل اليومي: '+(e.code||e.message))}
     }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderDailyLogin()});
     if($('dailyLoginLauncher'))$('dailyLoginLauncher').onclick=openDailyLoginModal;
     if($('dailyLoginCloseBtn'))$('dailyLoginCloseBtn').onclick=closeDailyLoginModal;
     if($('dailyLoginModal'))$('dailyLoginModal').addEventListener('click',e=>{if(e.target===$('dailyLoginModal'))closeDailyLoginModal()});

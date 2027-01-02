@@ -1695,7 +1695,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="v69-address-card" id="manualDepositMethod"><div class="v69-no-address">جارٍ تحميل عنوان الاستلام…</div></div>
  <div class="fields v68-wallet-fields v69-wallet-fields">
   <div class="field-wrap"><label>المبلغ الذي أرسلته بالدولار</label><div class="field"><span class="ico">💵</span><input id="depositAmount" min="0.01" step="0.01" placeholder="مثال: 10" type="number"/></div></div>
-  <div class="field-wrap"><label>رقم العملية أو مرجع التحويل (اختياري)</label><div class="field"><span class="ico">#</span><input id="depositRef" maxlength="300" placeholder="الصق TXID أو اكتب مرجع التحويل"/></div></div>
  </div>
  <button class="gold-btn v68-submit-btn v69-submit-btn" id="sendDepositBtn" type="button">إرسال طلب الإيداع للأدمن</button>
  <p class="manual-deposit-wait">بعد إرسال الطلب، تراجع الإدارة التحويل يدويًا. قد يستغرق اعتماد الإيداع وظهور الرصيد من 5 دقائق إلى 30 دقيقة.</p>
@@ -3455,9 +3454,9 @@ function renderManualDepositMethod(){
  try{
   btn.disabled=true;
   setDepositStatus('جارٍ إرسال طلب الإيداع للمراجعة اليدوية…','work');
-  const response=await adnorApiFetch('/finance/deposit/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:adnorSecureRequestId('deposit'),amount,bonusPercent:Number(document.getElementById('depositBonusChoice')?.value||0),methodId:method.id,reference:$('depositRef').value.trim()})});
+  const response=await adnorApiFetch('/finance/deposit/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:adnorSecureRequestId('deposit'),amount,bonusPercent:Number(document.getElementById('depositBonusChoice')?.value||0),methodId:method.id})});
   const data=await adnorReadApiJson(response);
-  $('depositAmount').value='';$('depositRef').value='';
+  $('depositAmount').value='';
   setDepositStatus('تم إرسال الطلب إلى الإدارة. ستراجع التحويل يدويًا وقد يستغرق اعتماد الإيداع وظهور الرصيد من 5 دقائق إلى 30 دقيقة. رقم الطلب: '+(data.request?.id||''),'ok');
   toast('تم إرسال طلب الإيداع للمراجعة');
  }catch(e){console.error('manual deposit request failed',e);setDepositStatus(e.message||'فشل إرسال طلب الإيداع','err');toast(e.message||'فشل إرسال طلب الإيداع')}

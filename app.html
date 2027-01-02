@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="ltr" lang="en">
-<head><script src="english-ui.js?v=4"></script>
+<head><script src="english-ui.js?v=5"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0" name="viewport"/>
 <title>ADNOR GLOBAL | Royal App and ADN Exchange</title>
@@ -5995,6 +5995,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     }
   }
   function applyLanguage(lang,full){
+    if(window.ADNOR_BROWSER_TRANSLATED?.())return;
     if(running) return;
     running=true;
     try{
@@ -6143,6 +6144,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     return document.querySelector('.royal-dialog-layer,.adnor-v97-layer,.modal.show,.drawer.show,.page.active') || document.querySelector('.page.active') || document.body || document.documentElement;
   }
   function apply(full){
+    if(window.ADNOR_BROWSER_TRANSLATED?.())return;
     if(runLock) return;
     runLock=true;
     try{

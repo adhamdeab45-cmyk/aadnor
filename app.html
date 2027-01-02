@@ -1357,6 +1357,28 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   @media(max-width:760px){.adn-exchange-page{padding-bottom:85px}.adx-hero,.adx-trade-zone{grid-template-columns:1fr}.adx-market-stats{grid-template-columns:1fr 1fr}.adx-terminal{grid-template-columns:1fr}.adx-chart-card,.adx-orderbook-card,.adx-trades-card{grid-column:auto}.adx-chart-wrap{height:310px}.adx-card-head{align-items:flex-start;flex-direction:column}.adx-intervals{margin:0;width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:3px}.adx-intervals button{flex:0 0 auto}.adx-form-grid{grid-template-columns:1fr}.adx-order-preview{grid-template-columns:1fr 1fr}.adx-symbol-line{align-items:flex-start;flex-direction:column}.adx-price-block{text-align:right}.adx-risk-strip{grid-template-columns:auto 1fr}.adx-risk-strip button{grid-column:1/3;width:100%}.adx-order-item{grid-template-columns:auto 1fr auto}.adx-order-item strong{grid-column:2}.adx-order-cancel{grid-column:3;grid-row:1/3}.adx-wallet-mini,.adx-portfolio-grid{grid-template-columns:1fr 1fr}}
   @media(max-width:420px){.adx-market-stats,.adx-wallet-mini,.adx-portfolio-grid,.adx-order-preview{grid-template-columns:1fr 1fr}.adx-chart-wrap{height:270px}.adx-hero-main,.adx-wallet-summary,.adx-chart-card,.adx-orderbook-card,.adx-trades-card,.adx-order-panel,.adx-portfolio-card,.adx-orders-section{border-radius:21px}.adx-symbol-line h2{font-size:28px}.adx-price-block b{font-size:25px}}
 </style>
+<style id="adnor-notification-pulse">
+#appWrap:not(.admin-layout) #bellBtn.adnor-has-unread::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:linear-gradient(145deg,#ff405b,#a30d2b);
+  box-shadow:0 0 15px 3px #ff365c99;
+  pointer-events:none; z-index:0;
+  animation:adnorUnreadPulse 1.5s ease-in-out infinite;
+}
+#appWrap:not(.admin-layout) #bellBtn.adnor-has-unread::before {
+  position:relative; z-index:1; filter:drop-shadow(0 0 5px #ff7b88)!important;
+}
+#appWrap:not(.admin-layout) #bellBtn.adnor-has-unread .notif-badge {
+  z-index:2; background:#e72e4c!important; color:#fff!important;
+}
+@keyframes adnorUnreadPulse {
+  0%,100% {opacity:0}
+  50% {opacity:1}
+}
+@media (prefers-reduced-motion:reduce) {
+  #appWrap:not(.admin-layout) #bellBtn.adnor-has-unread::after {animation:none;opacity:1}
+}
+</style>
 </head>
 <body>
 <div class="aurora"></div>
@@ -2559,7 +2581,7 @@ function setCurrentPrize(type){
 
     function visibleUserNotifications(){const now=Date.now();return Object.entries(currentNotifications||{}).map(([id,n])=>({...n,id})).filter(n=>(!n.publishAt||Number(n.publishAt)<=now)).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0))}
     function notifIcon(t){return {deposit_approved:'✅',deposit_rejected:'❌',withdraw_approved:'💸',withdraw_rejected:'↩️',support_reply:'💬',support_closed:'📁',draw_win:'🏆',referral_bonus:'🎁',admin_balance_adjust:'⚖️',account_freeze:'🧊',account_unfreeze:'🔓',vip_on:'👑',vip_off:'👤',special_offer:'🎁',promo_bonus:'🎁',promo_free_spin:'🎡'}[t]||'🔔'}
-    function renderUserNotifications(){const list=visibleUserNotifications();const unread=list.filter(n=>!n.read).length;setText('homeNotifText',unread);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=list.filter(n=>Number(n.createdAt||0)>=todayStart.getTime()).length;const badge=$('notifBadge');if(badge){badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('show',unread>0)}setText('notifTotalCount',list.length);setText('notifUnreadCount',unread);setText('notifTodayCount',today);const box=$('userNotificationsList');if(!box)return;if(!list.length){box.innerHTML='<div class="admin-empty">لا توجد إشعارات بعد</div>';return}box.innerHTML=list.slice(0,60).map(n=>'<div class="notification-card '+(!n.read?'unread':'')+'"><h4><span>'+notifIcon(n.type)+'</span>'+escapeHtml(n.title||'إشعار ADNOR')+'</h4><p>'+escapeHtml(n.text||'')+'</p><small>'+new Date(n.createdAt||Date.now()).toLocaleString(undefined)+(!n.read?' — جديد':'')+'</small></div>').join('')}
+    function renderUserNotifications(){const list=visibleUserNotifications();const unread=list.filter(n=>!n.read).length;setText('homeNotifText',unread);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=list.filter(n=>Number(n.createdAt||0)>=todayStart.getTime()).length;const badge=$('notifBadge');if(badge){badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('show',unread>0)}const bell=$('bellBtn');if(bell){bell.classList.toggle('adnor-has-unread',unread>0);bell.setAttribute('aria-label',unread>0?'Notifications, '+unread+' unread':'Notifications')}setText('notifTotalCount',list.length);setText('notifUnreadCount',unread);setText('notifTodayCount',today);const box=$('userNotificationsList');if(!box)return;if(!list.length){box.innerHTML='<div class="admin-empty">لا توجد إشعارات بعد</div>';return}box.innerHTML=list.slice(0,60).map(n=>'<div class="notification-card '+(!n.read?'unread':'')+'"><h4><span>'+notifIcon(n.type)+'</span>'+escapeHtml(n.title||'إشعار ADNOR')+'</h4><p>'+escapeHtml(n.text||'')+'</p><small>'+new Date(n.createdAt||Date.now()).toLocaleString(undefined)+(!n.read?' — جديد':'')+'</small></div>').join('')}
     async function markNotificationsRead(){if(!currentUser)return;const list=visibleUserNotifications().filter(n=>!n.read);if(!list.length)return toast('لا توجد إشعارات جديدة');const updates={};const now=Date.now();list.forEach(n=>{updates['user_notifications/'+currentUser.uid+'/'+n.id+'/read']=true;updates['user_notifications/'+currentUser.uid+'/'+n.id+'/readAt']=now});await update(ref(db),updates);toast('تم تحديد الإشعارات كمقروءة')}
     function notifObj(type,title,text,extra={}){return {type,title,text,read:false,createdAt:Date.now(),...extra}}
     const ADMIN_GMAIL_ALERT_EMAIL='adhamdeab2@gmail.com';
@@ -7014,7 +7036,7 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
     old.replaceWith(menu);
     new MutationObserver(translate).observe(document.body, {attributes: true, attributeFilter: ['data-adnor-lang']});
     const style = document.createElement('style');
-    style.textContent = '.adnor-member-menu{display:flex;flex-direction:column;gap:10px}.adnor-member-menu .drawer-link{min-height:56px;border-radius:17px}.adnor-member-menu .drawer-link b{font:inherit}.adnor-member-menu .drawer-link i{font-style:normal} #bellBtn:has(#notifBadge.show){background:linear-gradient(145deg,#a82038,#571324)!important;border-color:#ff5470!important;color:#fff!important;box-shadow:0 0 14px #ff375d66!important}';
+    style.textContent = '.adnor-member-menu{display:flex;flex-direction:column;gap:10px}.adnor-member-menu .drawer-link{min-height:56px;border-radius:17px}.adnor-member-menu .drawer-link b{font:inherit}.adnor-member-menu .drawer-link i{font-style:normal}';
     document.head.append(style);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});

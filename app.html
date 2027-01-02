@@ -1622,7 +1622,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="v91-result-wait" id="v91ResultNote">هذه البطاقة مستقلة عن مربع النتيجة القديم وتقرأ من مسار جديد خاص بها.</div>
 </div>
 </section>
-<section class="royal-card v63-card v63-ticket-card v61-ticket-picker">
+<button class="gold-btn" id="lotteryPurchaseToggle" type="button" aria-expanded="false" aria-controls="lotteryPurchasePanel">شراء تذكرة</button>
+<section class="royal-card v63-card v63-ticket-card v61-ticket-picker" id="lotteryPurchasePanel" hidden>
 <div class="section-title v63-title"><h3>اختر رقمك المحظوظ ✨</h3><span>تذكرة من 7 أرقام</span></div>
 <div class="ticket-input v63-ticket-input">
 <button class="dark-btn v63-side-action" id="randomBtn" type="button"><i>🎲</i><span>عشوائي</span></button>
@@ -6729,17 +6730,10 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
   function qa(s,r){return Array.from((r||document).querySelectorAll(s))}
   function clickPage(page){var b=q('.bottom-nav .nav-btn[data-page="'+page+'"]'); if(b){b.click(); return true;} var el=q('#page-'+page); if(el){qa('.page').forEach(function(p){p.classList.remove('active')});el.classList.add('active');return true} return false}
   function scrollToEl(sel){setTimeout(function(){var el=q(sel); if(el){try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){el.scrollIntoView()}}},160)}
-  function makeQuick(){var page=q('#page-lottery'); var hero=q('#page-lottery .v63-hero-draw'); if(!page||!hero||q('#adnorRoyalQuick')) return; var box=document.createElement('section'); box.id='adnorRoyalQuick'; box.className='adnor-royal-quick'; box.innerHTML=''
-    +'<button type="button" data-royal-action="buy"><i>🎟️</i><div><b>شراء تذكرة الآن</b><span>اختصر الطريق وادخل السحب مباشرة</span></div></button>'
-    +'<button type="button" data-royal-action="invite"><i>🎁</i><div><b>ادعُ صديق</b><span>كودك ورابطك بمكان واضح</span></div></button>'
-    +'<button type="button" data-royal-action="deposit"><i>💳</i><div><b>شحن المحفظة</b><span>إيداع سريع ومنظم</span></div></button>'
-    +'<button type="button" data-royal-action="results"><i>🏆</i><div><b>الفائزون والنتائج</b><span>آخر النتائج الرسمية</span></div></button>';
-    hero.insertAdjacentElement('afterend',box);
-  }
   function winnerShareText(){var draw=(q('#v91ResultDrawLabel')||{}).textContent||'ADNOR'; var prize=(q('#v91ResultPrize')||{}).textContent||''; var ticket=qa('#v91ResultDigits span').map(function(s){return (s.textContent||'').trim()}).join(''); return 'أنا ربحت في ADNOR 🎉\nالسحب: '+draw+'\nالجائزة: '+prize+'\nرقم التذكرة: '+ticket+'\nجرّب حظك الآن 👑';}
   function makeWinnerShare(){var paper=q('#v91LatestResultCard .v91-result-paper'); if(!paper||q('#adnorShareWinBtn')) return; var btn=document.createElement('button'); btn.id='adnorShareWinBtn'; btn.className='adnor-share-win-btn'; btn.type='button'; btn.textContent='مشاركة الفوز والتسويق لـ ADNOR'; paper.appendChild(btn);}
   function bind(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('[data-royal-action]'); if(!a) return; var act=a.getAttribute('data-royal-action'); if(act==='buy'){clickPage('lottery');scrollToEl('#buyTicketBtn')} if(act==='invite'){clickPage('account');scrollToEl('.ref-box')} if(act==='deposit'){clickPage('wallet');setTimeout(function(){var b=q('.wallet-tab[data-wallet="deposit"]'); if(b)b.click();},120);scrollToEl('#wallet-deposit')} if(act==='results'){clickPage('results');scrollToEl('#allDrawResultsList')} }); document.addEventListener('click',function(e){var btn=e.target&&e.target.closest&&e.target.closest('#adnorShareWinBtn'); if(!btn) return; var text=winnerShareText(); if(navigator.share){navigator.share({text:text}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){ if(window.toast) window.toast('تم نسخ نص المشاركة'); else alert('تم نسخ نص المشاركة');})}else alert(text);});}
-  function install(){makeQuick();makeWinnerShare();}
+  function install(){makeWinnerShare();}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){install();bind();}); else {install();bind();}
   [300,900,1800,3300,6000].forEach(function(t){setTimeout(install,t)});
 })();
@@ -7043,6 +7037,52 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
   else install();
+})();
+</script>
+<style id="lottery-compact-layout">
+  #page-lottery .v63-hero-draw,
+  #page-lottery #adnorRoyalQuick,
+  #page-lottery #openResultsBtn,
+  #page-lottery #lotteryPurchasePanel[hidden] { display:none!important; }
+  #page-lottery #v91LatestResultCard.v121-result-board {
+    padding:8px!important; margin:8px 0 12px!important; border-radius:18px!important;
+  }
+  #page-lottery #v91LatestResultCard .v91-result-paper {
+    padding:8px!important; gap:5px!important; min-height:0!important;
+  }
+  #page-lottery #v91LatestResultCard .v121-result-title { font-size:15px!important; }
+  #page-lottery #v91LatestResultCard .v91-result-digits span {
+    width:28px!important; flex-basis:28px!important; height:32px!important; font-size:18px!important;
+  }
+  #page-lottery #v91LatestResultCard .v91-result-prize {
+    min-height:0!important; padding:5px 12px!important; font-size:18px!important;
+  }
+  #lotteryPurchaseToggle { width:100%; min-height:48px; margin:8px 0; }
+</style>
+<script id="lottery-purchase-disclosure">
+(function(){
+  function init(){
+    const toggle=document.getElementById('lotteryPurchaseToggle');
+    const panel=document.getElementById('lotteryPurchasePanel');
+    if(!toggle || !panel) return;
+    function reveal(open, scroll){
+      panel.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+      if(open && scroll) requestAnimationFrame(function(){
+        panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      });
+    }
+    toggle.addEventListener('click',function(){reveal(panel.hidden,true);});
+    document.addEventListener('click',function(event){
+      const nav=event.target.closest && event.target.closest('[data-page="lottery"], [data-home-go="lottery"]');
+      if(!nav) return;
+      setTimeout(function(){
+        if(document.getElementById('page-lottery').classList.contains('active')) reveal(true,true);
+      },180);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
 })();
 </script>
 </body>

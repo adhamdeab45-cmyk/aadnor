@@ -1673,8 +1673,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 </div>
 <div class="wallet-panel v68-wallet-panel v69-wallet-panel" id="wallet-deposit">
 <section class="manual-deposit-card deposit-method-picker" id="depositMethodPicker">
- <h4>اختر طريقة الإيداع</h4>
- <p>الطرق المفعّلة من الإدارة</p>
  <div id="depositMethodChoices" aria-live="polite">جارٍ تحميل الطرق…</div>
 </section>
 <div class="manual-deposit-card" id="manualDepositCard">
@@ -1715,13 +1713,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="method-grid v68-method-grid v69-specific-methods hidden" id="withdrawMethods"></div>
 <div class="method-details v68-method-details v69-method-details hidden" id="withdrawMethodDetails">اختر طريقة سحب لعرض التفاصيل.</div>
 <div class="v69-form-block hidden" id="withdrawFormBlock">
-<div class="v69-step-head"><b>3</b><div><h4>أدخل بيانات الاستلام</h4><p>هنا تكتب عنوانك أنت أو رقمك أو حسابك البنكي ليصل الطلب للأدمن/المالية.</p></div></div>
+<div class="v69-step-head" id="withdrawFormHeading"><b>3</b><div><h4>أدخل بيانات الاستلام</h4><p>أدخل بيانات حساب الاستلام.</p></div></div>
 <div class="v70-withdraw-guide" id="withdrawReceiverHint"><b>اختر طريقة السحب أولًا</b>بعد اختيار طريقة السحب تظهر التعليمات الدقيقة للبيانات المطلوبة.</div>
 <div class="fields v68-wallet-fields v69-wallet-fields v70-wallet-fields">
 <div class="field-wrap"><label>المبلغ المراد سحبه</label><div class="field"><span class="ico">💸</span><input id="withdrawAmount" min="1" placeholder="مثال: 5" type="number"/></div></div>
 <div class="field-wrap" id="withdrawReceiverNameWrap"><label id="withdrawReceiverNameLabel">اسم صاحب الاستلام</label><div class="field"><span class="ico">👤</span><input id="withdrawReceiverName" maxlength="180" placeholder="اسم صاحب الحساب أو المحفظة"/></div></div>
 <div class="field-wrap"><label id="withdrawDetailsLabel">عنوان/بيانات الاستلام</label><div class="field" style="height:116px"><span class="ico">🧾</span><textarea id="withdrawDetails" maxlength="1000" placeholder="اكتب بيانات الاستلام هنا"></textarea></div></div>
-<div class="field-wrap"><label>ملاحظة إضافية (اختياري)</label><div class="field" style="height:92px"><span class="ico">📝</span><textarea id="withdrawNote" maxlength="500" placeholder="أي معلومة تساعد الإدارة على تنفيذ التحويل"></textarea></div></div>
+<div class="field-wrap" id="withdrawNoteWrap"><label>ملاحظة إضافية (اختياري)</label><div class="field" style="height:92px"><span class="ico">📝</span><textarea id="withdrawNote" maxlength="500" placeholder="أي معلومة تساعد الإدارة على تنفيذ التحويل"></textarea></div></div>
 </div>
 <button class="gold-btn v68-submit-btn v69-submit-btn" id="sendWithdrawBtn">إرسال طلب السحب للأدمن</button><div class="deposit-status" id="withdrawStatus"></div>
 </div>
@@ -2971,7 +2969,7 @@ function setCurrentPrize(type){
     function showWalletPanel(p){document.querySelectorAll('.wallet-panel').forEach(x=>x.classList.add('hidden'));$('wallet-'+p).classList.remove('hidden');document.querySelectorAll('.wallet-tab').forEach(b=>b.classList.toggle('active',b.dataset.wallet===p));if(p==='deposit'){depositCategory='';depositMethod='';clearDepositStatus();renderMethods()}if(p==='withdraw'){withdrawCategory='';withdrawMethod='';clearWithdrawStatus();renderMethods()}}document.querySelectorAll('.wallet-tab').forEach(b=>b.onclick=()=>showWalletPanel(b.dataset.wallet));
     
     function methodHint(m,mode){const min=mode==='deposit'?Number(m.minDeposit||0):Number(m.minWithdraw||0);return min?('أقل '+(mode==='deposit'?'إيداع':'سحب')+' '+min+' USD'):(m.hint||'متاح')}
-    function methodAllowed(m,mode){return m&&m.active!==false&&m.enabled!==false&&(m.type==='both'||m.type===mode)}
+    function methodAllowed(m,mode){if(!m||m.active===false||m.enabled===false)return false;const t=String(m.type||m.mode||'both').toLowerCase();return t==='both'||(mode==='deposit'?['deposit','إيداع','إيداع وسحب'].includes(t):['withdraw','withdrawal','سحب','إيداع وسحب'].includes(t))}
     function getMethod(id){return methods.find(x=>x.id===id)}
     function methodCategory(m){const t=((m?.id||'')+' '+(m?.name||'')+' '+(m?.details||'')+' '+(m?.hint||'')).toLowerCase();if(t.includes('sham')||t.includes('شام'))return 'sham';if(t.includes('bank')||t.includes('iban')||t.includes('بنك')||t.includes('بنكي')||t.includes('حساب'))return 'bank';return 'usd'}
     function catInfo(cat){return {usd:{icon:'💎',title:'USD',sub:'USDT TRC20 / عملات رقمية'},sham:{icon:'💚',title:'ShamCash',sub:'شام كاش'},bank:{icon:'🏦',title:'حساب بنكي',sub:'IBAN / تحويل بنكي'}}[cat]||{icon:'💳',title:cat,sub:'طريقة دفع'}}
@@ -2984,11 +2982,11 @@ function setCurrentPrize(type){
       const cat=methodCategory(m);
       let title='عنوان/بيانات الاستلام', ph='اكتب بيانات الاستلام كاملة هنا', msg='اكتب بيانات الاستلام بوضوح حتى يقدر الأدمن يراجع طلب السحب ويرسل لك المبلغ.', receiverTitle='اسم صاحب الاستلام', receiverPh='اسم صاحب الحساب أو المحفظة';
       if(cat==='usd'){
-        title='عنوان محفظتك USDT TRC20';
-        ph='مثال: TQxxxxxxxxxxxxxxxxxxxxxxxxxxxx  — شبكة TRC20 فقط';
+        title='عنوان محفظة الاستلام';
+        ph='أدخل عنوان المحفظة على الشبكة المختارة';
         receiverTitle='اسم صاحب المحفظة (اختياري)';
         receiverPh='اختياري للعملات الرقمية';
-        msg='اكتب عنوان محفظتك USDT TRC20 الخاص بك. سيصل للأدمن مع العملة والشبكة وبيانات حسابك كاملة.';
+        msg='تأكد من مطابقة عنوان المحفظة للشبكة المختارة.';
       }else if(cat==='sham'){
         title='رقم حساب ShamCash';
         ph='اكتب رقم شام كاش الذي تريد استلام المبلغ عليه';
@@ -3006,6 +3004,11 @@ function setCurrentPrize(type){
       if(area)area.placeholder=ph;
       if(nameLabel)nameLabel.textContent=receiverTitle;
       if(nameInput)nameInput.placeholder=receiverPh;
+      if($('withdrawReceiverNameWrap'))$('withdrawReceiverNameWrap').hidden=cat==='usd';
+      if($('withdrawNoteWrap'))$('withdrawNoteWrap').hidden=cat==='usd';
+      if($('withdrawFormHeading'))$('withdrawFormHeading').hidden=cat==='usd';
+      if(hint)hint.hidden=cat==='usd';
+      if(cat==='usd'){if(nameInput)nameInput.value='';if($('withdrawNote'))$('withdrawNote').value='';}
       if(hint)hint.innerHTML='<b>'+escapeHtml(m.name)+' جاهز للسحب</b>'+escapeHtml(msg)+'<br><strong>راجع البيانات جيدًا ثم اضغط إرسال طلب السحب للأدمن.</strong>';
     }
     function renderMethodDetails(mode){
@@ -3025,6 +3028,7 @@ function setCurrentPrize(type){
       if(form)form.classList.remove('hidden');
       if(mode==='withdraw'){
         updateWithdrawReceiverFields(m);
+        box.hidden=methodCategory(m)==='usd';
         box.innerHTML='<div class="v70-selected-withdraw"><h4>طريقة السحب المختارة: '+escapeHtml(m.name)+'</h4><p>الحد الأدنى: '+money(min)+' — الحالة: '+(m.active!==false?'مفعلة':'متوقفة')+'<br>الخطوة التالية: اكتب بيانات الاستلام الخاصة بك بالأسفل ثم اضغط إرسال طلب السحب للأدمن.</p></div>';
         return;
       }
@@ -3392,13 +3396,20 @@ function setCurrentPrize(type){
     }
     function availableDepositMethods(){
   if(!adnorPaymentMethodsLoaded)return [];
-  return methods.filter(m=>methodAllowed(m,'deposit')&&manualDepositAddressIsConfigured(m));
+  return methods.filter(m=>methodAllowed(m,'deposit')&&(manualDepositAddressIsConfigured(m)||['bank','sham'].includes(methodCategory(m))));
 }
 function manualDepositAddressIsConfigured(method){
   const address=String(method?.address||method?.account||'').trim();
   return !!address&&!address.includes('...')&&!/(?:placeholder|ضع\s|يضاف|يُضاف|غير\s*مضاف|from\s+admin)/i.test(address);
 }
 function manualDepositMethod(){return availableDepositMethods().find(m=>m.id===selectedDepositMethodId)||null;}
+function depositMethodLabel(m){
+  const text=[m.id,m.name,m.currency,m.network].join(' ').toLowerCase();
+  if(/\b(?:usdt|tether)\b/.test(text))return 'USD · USDT'+(/trc.?20/.test(text)?' (TRC20)':'');
+  if(/\b(?:bnb|bsc)\b/.test(text))return 'BNB';
+  if(/\b(?:eth|ethereum)\b/.test(text))return 'Ethereum';
+  return m.name||m.id;
+}
 function renderManualDepositMethod(){
   const box=$('manualDepositMethod'),button=$('sendDepositBtn'),picker=$('depositMethodChoices'),card=$('manualDepositCard');
   if(!box||!picker||!card)return;
@@ -3407,33 +3418,24 @@ function renderManualDepositMethod(){
   if(!list.length){
     picker.textContent=adnorPaymentMethodsLoaded?'لا توجد طرق إيداع مجهّزة حالياً.':'جارٍ تحميل الطرق…';
   }else{
-    const groups=new Map();
-    for(const m of list){
-      const category=String(m.category||'').toLowerCase()+' '+String(m.name).toLowerCase();
-      const label=/crypto|usdt|trc|عملة/.test(category)?'العملات الرقمية':/bank|بنك|بنكي/.test(category)?'البنوك':'طرق أخرى';
-      if(!groups.has(label))groups.set(label,[]);
-      groups.get(label).push(m);
-    }
-    for(const [label,items] of groups){
-      const group=document.createElement('div'),title=document.createElement('h5'),grid=document.createElement('div');
-      title.textContent=label;grid.className='deposit-method-grid';group.append(title,grid);
-      for(const m of items){
+    const grid=document.createElement('div');grid.className='deposit-method-grid';
+      for(const m of list){
         const choice=document.createElement('button');choice.type='button';choice.className='deposit-method-option';
         choice.setAttribute('aria-pressed',String(m.id===selectedDepositMethodId));
-        const name=document.createElement('strong'),min=document.createElement('small');
-        name.dataset.userContent='';name.textContent=m.name||m.id;min.textContent='الحد الأدنى: '+money(Number(m.minDeposit||0));
-        choice.append(name,min);
+        const name=document.createElement('strong');
+        name.dataset.userContent='';name.textContent=depositMethodLabel(m);
+        choice.append(name);
         choice.onclick=()=>{selectedDepositMethodId=m.id;renderManualDepositMethod();};
         grid.append(choice);
       }
-      picker.append(group);
-    }
+      picker.append(grid);
   }
   card.hidden=!method;
-  if(button)button.disabled=!method;
+  if(button)button.disabled=!method||!manualDepositAddressIsConfigured(method);
   if(!method){box.replaceChildren();return;}
   const address=String(method.address||method.account||'').trim();
   box.replaceChildren();
+  if(!manualDepositAddressIsConfigured(method)){box.textContent='بيانات الاستلام لهذه الطريقة لم تكتمل بعد. يرجى التواصل مع الإدارة.';return;}
   const title=document.createElement('strong');title.dataset.userContent='';title.textContent=method.name||method.id;
   const detail=document.createElement('p');detail.dataset.userContent='';detail.textContent=method.details||method.hint||'';
   const code=document.createElement('code');code.textContent=address;
@@ -4343,8 +4345,8 @@ function renderAdminUsers(users){
     function paymentTypeLabel(t){return t==='deposit'?'إيداع فقط':(t==='withdraw'?'سحب فقط':'إيداع وسحب')}
     function fillPaymentForm(m){editingPaymentId=m?.id||'';$('payId').value=m?.id||'';$('payName').value=m?.name||'';$('payType').value=m?.type||'both';$('payActive').value=(m?.active!==false?'true':'false');$('payMinDeposit').value=m?.minDeposit??'';$('payMinWithdraw').value=m?.minWithdraw??'';$('payAddress').value=m?.address||'';$('payQrUrl').value=m?.qrUrl||'';$('payDetails').value=m?.details||'';$('paymentFormMode').textContent=m?.id?('تعديل: '+m.name):'طريقة جديدة'}
     function adminEditPaymentMethod(id){const m=getMethod(id)||defaultMethods.find(x=>x.id===id);if(!m)return toast('الطريقة غير موجودة');fillPaymentForm(m);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
-    async function adminSavePaymentMethod(){if(!isAdminUser())return toast('للأدمن فقط');let id=($('payId').value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id){id=await uiPrompt('اكتب معرف الطريقة بالإنكليزي مثل usdt أو vodafone','new_method')||'';id=id.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id)return}const data={id,name:id==='usdt'?'USDT TRC20':($('payName').value.trim()||id),type:$('payType').value,active:$('payActive').value==='true',minDeposit:Number($('payMinDeposit').value||0),minWithdraw:Number($('payMinWithdraw').value||0),address:id==='usdt'?MANUAL_USDT_DEPOSIT_ADDRESS:$('payAddress').value.trim(),...(id==='usdt'?{currency:'USDT',network:'TRC20'}:{}),qrUrl:$('payQrUrl').value.trim(),details:$('payDetails').value.trim(),updatedAt:Date.now(),updatedBy:currentUser.email,order:(getMethod(id)?.order||methods.length+1)};await set(ref(db,'payment_methods/'+id),data);await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_saved',adminEmail:currentUser.email,createdAt:Date.now(),note:'حفظ طريقة دفع '+data.name});toast('تم حفظ طريقة الدفع');fillPaymentForm(data)}
-    async function adminTogglePaymentMethod(id){if(!isAdminUser())return toast('للأدمن فقط');const m=getMethod(id);if(!m)return;await update(ref(db,'payment_methods/'+id),{active:!(m.active!==false),updatedAt:Date.now(),updatedBy:currentUser.email});await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_toggle',adminEmail:currentUser.email,createdAt:Date.now(),note:((m.active!==false)?'إيقاف ':'تفعيل ')+(m.name||id)});toast((m.active!==false)?'تم إيقاف الطريقة':'تم تفعيل الطريقة')}
+    async function adminSavePaymentMethod(){if(!isAdminUser())return toast('للأدمن فقط');let id=($('payId').value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id){id=await uiPrompt('اكتب معرف الطريقة بالإنكليزي مثل usdt أو vodafone','new_method')||'';id=id.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id)return}const data={id,name:id==='usdt'?'USDT TRC20':($('payName').value.trim()||id),type:$('payType').value,active:$('payActive').value==='true',enabled:$('payActive').value==='true',category:getMethod(id)?.category||'',network:getMethod(id)?.network||'',currency:getMethod(id)?.currency||'',minDeposit:Number($('payMinDeposit').value||0),minWithdraw:Number($('payMinWithdraw').value||0),address:id==='usdt'?MANUAL_USDT_DEPOSIT_ADDRESS:$('payAddress').value.trim(),...(id==='usdt'?{currency:'USDT',network:'TRC20'}:{}),qrUrl:$('payQrUrl').value.trim(),details:$('payDetails').value.trim(),updatedAt:Date.now(),updatedBy:currentUser.email,order:(getMethod(id)?.order||methods.length+1)};await set(ref(db,'payment_methods/'+id),data);await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_saved',adminEmail:currentUser.email,createdAt:Date.now(),note:'حفظ طريقة دفع '+data.name});toast('تم حفظ طريقة الدفع');fillPaymentForm(data)}
+    async function adminTogglePaymentMethod(id){if(!isAdminUser())return toast('للأدمن فقط');const m=getMethod(id);if(!m)return;await update(ref(db,'payment_methods/'+id),{active:!(m.active!==false&&m.enabled!==false),enabled:!(m.active!==false&&m.enabled!==false),updatedAt:Date.now(),updatedBy:currentUser.email});await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_toggle',adminEmail:currentUser.email,createdAt:Date.now(),note:((m.active!==false)?'إيقاف ':'تفعيل ')+(m.name||id)});toast((m.active!==false)?'تم إيقاف الطريقة':'تم تفعيل الطريقة')}
     async function seedPaymentMethods(showToast=true){if(!isAdminUser())return;const updates={};defaultMethods.forEach((m,i)=>updates['payment_methods/'+m.id]={...m,order:i+1,updatedAt:Date.now(),updatedBy:currentUser.email});await update(ref(db),updates);if(showToast)toast('تم استرجاع طرق الدفع الافتراضية')}
 
     async function adminGrantSpecialOffer(uid){
@@ -7148,6 +7150,7 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
 </script>
 <script src="qr-code.js"></script>
 <style id="deposit-method-layout">
+ #wallet-withdraw [hidden]{display:none!important}
  #wallet-deposit [hidden]{display:none!important}
  #wallet-deposit .deposit-method-picker{margin-bottom:12px}
  #depositMethodChoices h5{margin:12px 0 6px;color:inherit}

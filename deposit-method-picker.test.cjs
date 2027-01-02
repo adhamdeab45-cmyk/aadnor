@@ -14,7 +14,7 @@ test('deposit picker only offers configured active methods and reveals selection
     focus(){}
   }
   const elements=Object.fromEntries(['manualDepositMethod','sendDepositBtn','depositMethodChoices','manualDepositCard','depositAmount'].map(id=>[id,new Element()]));
-  const context={document:{createElement:()=>new Element()},$:id=>elements[id],money:v=>String(v),
+  const context={window:{},document:{createElement:()=>new Element()},$:id=>elements[id],money:v=>String(v),
     adnorPaymentMethodsLoaded:true,selectedDepositMethodId:'',methodAllowed:(m,mode)=>m.active!==false&&m.type===mode,
     methods:[{id:'ok',name:'USDT',type:'deposit',address:'configured'},{id:'off',type:'deposit',active:false,address:'other'},{id:'empty',type:'deposit',address:''}]};
   vm.runInNewContext(block,context);

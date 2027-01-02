@@ -3423,7 +3423,7 @@ function renderManualDepositMethod(){
         const name=document.createElement('strong'),min=document.createElement('small');
         name.dataset.userContent='';name.textContent=m.name||m.id;min.textContent='الحد الأدنى: '+money(Number(m.minDeposit||0));
         choice.append(name,min);
-        choice.onclick=()=>{selectedDepositMethodId=m.id;renderManualDepositMethod();$('depositAmount')?.focus();};
+        choice.onclick=()=>{selectedDepositMethodId=m.id;renderManualDepositMethod();};
         grid.append(choice);
       }
       picker.append(group);
@@ -3439,7 +3439,14 @@ function renderManualDepositMethod(){
   const code=document.createElement('code');code.textContent=address;
   const copy=document.createElement('button');copy.type='button';copy.className='copy-btn';copy.textContent='نسخ بيانات الاستلام';copy.onclick=()=>copyText(address);
   const min=document.createElement('p');min.textContent='الحد الأدنى: '+money(Number(method.minDeposit||0));
-  box.append(title,detail,min,code,copy);
+  box.append(title,detail);
+  if(typeof window.qrcode==='function' && /^(0x[0-9a-fA-F]{40}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(address)){
+    const qr=window.qrcode(0,'M');qr.addData(address);qr.make();
+    const image=document.createElement('img');image.className='deposit-address-qr';
+    image.alt='QR';image.src=qr.createDataURL(6,24);box.append(image);
+  }
+  box.append(code,copy);
+  if(Number(method.minDeposit||0)>0)box.append(min);
   const amount=$('depositAmount');if(amount)amount.min=String(Number(method.minDeposit||0.01));
 }
     $('sendDepositBtn').onclick=async()=>{
@@ -7139,6 +7146,7 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
   else init();
 })();
 </script>
+<script src="qr-code.js"></script>
 <style id="deposit-method-layout">
  #wallet-deposit [hidden]{display:none!important}
  #wallet-deposit .deposit-method-picker{margin-bottom:12px}
@@ -7150,6 +7158,7 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
  #wallet-deposit details summary{cursor:pointer;font-weight:700}
  .deposit-promo-panel{padding:12px;border:1px solid #8c7440;border-radius:12px;margin:10px 0}
  #manualDepositMethod code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}
+ .deposit-address-qr{display:block;width:180px;height:180px;max-width:100%;margin:14px auto;background:white;border-radius:8px;image-rendering:pixelated}
 </style>
 <script id="deposit-promo-redeem-script">
 (() => {

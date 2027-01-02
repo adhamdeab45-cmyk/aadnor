@@ -16,7 +16,7 @@ test('deposit picker only offers configured active methods and reveals selection
   const elements=Object.fromEntries(['manualDepositMethod','sendDepositBtn','depositMethodChoices','manualDepositCard','depositAmount'].map(id=>[id,new Element()]));
   const context={window:{},document:{createElement:()=>new Element()},$:id=>elements[id],money:v=>String(v),methodCategory:m=>m.category||'usd',
     adnorPaymentMethodsLoaded:true,selectedDepositMethodId:'',methodAllowed:(m,mode)=>m.active!==false&&m.type===mode,
-    methods:[{id:'ok',name:'USDT',type:'deposit',address:'configured'},{id:'off',type:'deposit',active:false,address:'other'},{id:'empty',type:'deposit',address:''},{id:'bank',type:'deposit',category:'bank',address:''}]};
+    methods:[{id:'ok',name:'USDT',type:'deposit',address:'configured'},{id:'off',type:'deposit',active:false,address:'other'},{id:'empty',type:'deposit',address:''},{id:'bank',type:'deposit',category:'bank',address:'configured'},{id:'hidden',type:'deposit',depositVisible:false,address:'configured'}]};
   vm.runInNewContext(block,context);
   context.renderManualDepositMethod();
   assert.equal(elements.manualDepositCard.hidden,true);
@@ -26,5 +26,7 @@ test('deposit picker only offers configured active methods and reveals selection
   assert.equal(context.manualDepositMethod().id,'ok');
   assert.equal(context.availableDepositMethods().length,2);
   elements.depositMethodChoices.children[0].children[1].onclick();
-  assert.equal(elements.sendDepositBtn.disabled,true);
+  assert.equal(context.manualDepositMethod().id,'bank');
+  context.methods[3].address='';
+  assert.equal(context.availableDepositMethods().length,1);
 });

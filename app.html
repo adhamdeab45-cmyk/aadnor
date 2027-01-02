@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="ltr" lang="en">
-<head><script src="english-ui.js?v=5"></script>
+<head><script src="english-ui.js?v=6"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0" name="viewport"/>
 <title>ADNOR GLOBAL | Royal App and ADN Exchange</title>
@@ -2827,7 +2827,7 @@ function setCurrentPrize(type){
     function v101LocalPrefs(){try{return JSON.parse(localStorage.getItem('adnor_user_settings')||'{}')}catch(e){return {}}}
     function v101Prefs(){const saved=v101LocalPrefs();const profile=(currentProfile&&currentProfile.userSettings)||{};const prefs=Object.assign({},V101_DEFAULT_PREFS,profile,saved);if(localStorage.getItem('adnor_language_default_version')!=='en-v1'){localStorage.setItem('adnor_language_default_version','en-v1');localStorage.setItem('adnor_lang','en');localStorage.setItem('adnorPublicLang','en');prefs.language='en';return prefs}const selected=localStorage.getItem('adnorPublicLang')||localStorage.getItem('adnor_lang');if(['ar','en','tr'].includes(selected))prefs.language=selected;return prefs}
     function v101SetText(id,value){const el=$(id);if(el)el.textContent=value}
-    function v101ApplyLanguage(lang){lang=['ar','en','tr'].includes(lang)?lang:'en';const t=V101_LANG[lang]||V101_LANG.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dataset.adnorLang=lang;v101SetText('v101SettingsLabel',t.settingsLabel);v101SetText('v101SettingsTitle',t.settingsTitle);v101SetText('v101SettingsSub',t.settingsSub);v101SetText('v101SoundTitle',t.soundTitle);v101SetText('v101SoundDesc',t.soundDesc);v101SetText('v101MuteText',t.muteText);v101SetText('v101MuteSub',t.muteSub);v101SetText('v101ThemeText',t.themeText);v101SetText('v101ThemeSub',t.themeSub);v101SetText('v101LangText',t.langText);v101SetText('v101LangSub',t.langSub);v101SetText('v101ProfileTitle',t.profileTitle);v101SetText('v101ProfileDesc',t.profileDesc);v101SetText('v101NameLabel',t.nameLabel);v101SetText('v101AvatarPickText',t.avatarPick);v101SetText('v101SaveSettingsBtn',t.save);v101SetText('v101OpenAccountBtn',t.account);v101SetText('v101SettingsHint',t.hint);const nav=document.querySelectorAll('.bottom-nav .nav-btn span');if(nav[0])nav[0].textContent=t.navLottery;if(nav[1])nav[1].textContent=t.navGames;if(nav[2])nav[2].textContent=t.navWallet;if(nav[3])nav[3].textContent=t.navAccount;const drawer=document.querySelectorAll('#sideDrawer .drawer-link span:first-child');if(drawer[0])drawer[0].textContent=t.drawerSettings;if(drawer[1])drawer[1].textContent=t.drawerResults;if(drawer[2])drawer[2].textContent=t.drawerVip;if(drawer[3])drawer[3].textContent=t.drawerSupport;if(drawer[4])drawer[4].textContent=t.drawerAi;if(drawer[5])drawer[5].textContent=t.drawerLogout}
+    function v101ApplyLanguage(lang){window.ADNOR_SET_INTERFACE_LANGUAGE?.(lang);lang=['ar','en','tr'].includes(lang)?lang:'en';const t=V101_LANG[lang]||V101_LANG.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dataset.adnorLang=lang;v101SetText('v101SettingsLabel',t.settingsLabel);v101SetText('v101SettingsTitle',t.settingsTitle);v101SetText('v101SettingsSub',t.settingsSub);v101SetText('v101SoundTitle',t.soundTitle);v101SetText('v101SoundDesc',t.soundDesc);v101SetText('v101MuteText',t.muteText);v101SetText('v101MuteSub',t.muteSub);v101SetText('v101ThemeText',t.themeText);v101SetText('v101ThemeSub',t.themeSub);v101SetText('v101LangText',t.langText);v101SetText('v101LangSub',t.langSub);v101SetText('v101ProfileTitle',t.profileTitle);v101SetText('v101ProfileDesc',t.profileDesc);v101SetText('v101NameLabel',t.nameLabel);v101SetText('v101AvatarPickText',t.avatarPick);v101SetText('v101SaveSettingsBtn',t.save);v101SetText('v101OpenAccountBtn',t.account);v101SetText('v101SettingsHint',t.hint);const nav=document.querySelectorAll('.bottom-nav .nav-btn span');if(nav[0])nav[0].textContent=t.navLottery;if(nav[1])nav[1].textContent=t.navGames;if(nav[2])nav[2].textContent=t.navWallet;if(nav[3])nav[3].textContent=t.navAccount;const drawer=document.querySelectorAll('#sideDrawer .drawer-link span:first-child');if(drawer[0])drawer[0].textContent=t.drawerSettings;if(drawer[1])drawer[1].textContent=t.drawerResults;if(drawer[2])drawer[2].textContent=t.drawerVip;if(drawer[3])drawer[3].textContent=t.drawerSupport;if(drawer[4])drawer[4].textContent=t.drawerAi;if(drawer[5])drawer[5].textContent=t.drawerLogout}
     function v101ApplyPrefs(){const p=v101Prefs();localStorage.setItem('adnor_sound_muted',p.soundMuted?'1':'0');document.body.classList.toggle('adnor-day-mode',p.theme==='light');v101ApplyLanguage(p.language||'en')}
     function v101RenderSettings(){const p=v101Prefs();if($('v101MuteInput'))$('v101MuteInput').checked=!!p.soundMuted;if($('v101ThemeSelect'))$('v101ThemeSelect').value=p.theme||'dark';if($('v101LanguageSelect'))$('v101LanguageSelect').value=p.language||'en';const nm=currentProfile?.name||currentProfile?.displayName||'مستخدم ADNOR';if($('v101DisplayNameInput'))$('v101DisplayNameInput').value=nm;const photo=currentProfile?.photoURL||'';const init=(nm||currentProfile?.email||'A').trim().charAt(0).toUpperCase()||'A';const av=$('v101AvatarPreview');if(av){av.textContent=photo?'':init;av.style.backgroundImage=photo?'url("'+photo.replaceAll('"','%22')+'")':''}v101ApplyPrefs()}
     async function v101SaveUserSettings(){const prefs={soundMuted:!!$('v101MuteInput')?.checked,theme:$('v101ThemeSelect')?.value||'dark',language:$('v101LanguageSelect')?.value||'en'};localStorage.setItem('adnor_user_settings',JSON.stringify(prefs));localStorage.setItem('adnor_lang',prefs.language);localStorage.setItem('adnorPublicLang',prefs.language);localStorage.setItem('adnor_sound_muted',prefs.soundMuted?'1':'0');const name=String($('v101DisplayNameInput')?.value||'').trim();const updates={userSettings:prefs,updatedAt:Date.now()};if(name&&name.length>=2){updates.name=name;updates.displayName=name}if(currentUser)await update(ref(db,'users/'+currentUser.uid),updates);v101ApplyPrefs();v101RenderSettings();toast((V101_LANG[prefs.language]||V101_LANG.en).saved)}
@@ -3396,7 +3396,7 @@ function setCurrentPrize(type){
     }
     function availableDepositMethods(){
   if(!adnorPaymentMethodsLoaded)return [];
-  return methods.filter(m=>methodAllowed(m,'deposit')&&(manualDepositAddressIsConfigured(m)||['bank','sham'].includes(methodCategory(m))));
+  return methods.filter(m=>methodAllowed(m,'deposit')&&m.depositVisible!==false&&manualDepositAddressIsConfigured(m));
 }
 function manualDepositAddressIsConfigured(method){
   const address=String(method?.address||method?.account||'').trim();
@@ -4345,7 +4345,7 @@ function renderAdminUsers(users){
     function paymentTypeLabel(t){return t==='deposit'?'إيداع فقط':(t==='withdraw'?'سحب فقط':'إيداع وسحب')}
     function fillPaymentForm(m){editingPaymentId=m?.id||'';$('payId').value=m?.id||'';$('payName').value=m?.name||'';$('payType').value=m?.type||'both';$('payActive').value=(m?.active!==false?'true':'false');$('payMinDeposit').value=m?.minDeposit??'';$('payMinWithdraw').value=m?.minWithdraw??'';$('payAddress').value=m?.address||'';$('payQrUrl').value=m?.qrUrl||'';$('payDetails').value=m?.details||'';$('paymentFormMode').textContent=m?.id?('تعديل: '+m.name):'طريقة جديدة'}
     function adminEditPaymentMethod(id){const m=getMethod(id)||defaultMethods.find(x=>x.id===id);if(!m)return toast('الطريقة غير موجودة');fillPaymentForm(m);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
-    async function adminSavePaymentMethod(){if(!isAdminUser())return toast('للأدمن فقط');let id=($('payId').value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id){id=await uiPrompt('اكتب معرف الطريقة بالإنكليزي مثل usdt أو vodafone','new_method')||'';id=id.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id)return}const data={id,name:id==='usdt'?'USDT TRC20':($('payName').value.trim()||id),type:$('payType').value,active:$('payActive').value==='true',enabled:$('payActive').value==='true',category:getMethod(id)?.category||'',network:getMethod(id)?.network||'',currency:getMethod(id)?.currency||'',minDeposit:Number($('payMinDeposit').value||0),minWithdraw:Number($('payMinWithdraw').value||0),address:id==='usdt'?MANUAL_USDT_DEPOSIT_ADDRESS:$('payAddress').value.trim(),...(id==='usdt'?{currency:'USDT',network:'TRC20'}:{}),qrUrl:$('payQrUrl').value.trim(),details:$('payDetails').value.trim(),updatedAt:Date.now(),updatedBy:currentUser.email,order:(getMethod(id)?.order||methods.length+1)};await set(ref(db,'payment_methods/'+id),data);await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_saved',adminEmail:currentUser.email,createdAt:Date.now(),note:'حفظ طريقة دفع '+data.name});toast('تم حفظ طريقة الدفع');fillPaymentForm(data)}
+    async function adminSavePaymentMethod(){if(!isAdminUser())return toast('للأدمن فقط');let id=($('payId').value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id){id=await uiPrompt('اكتب معرف الطريقة بالإنكليزي مثل usdt أو vodafone','new_method')||'';id=id.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');if(!id)return}const data={id,name:id==='usdt'?'USDT TRC20':($('payName').value.trim()||id),type:$('payType').value,active:$('payActive').value==='true',enabled:$('payActive').value==='true',depositVisible:getMethod(id)?.depositVisible!==false,category:getMethod(id)?.category||'',network:getMethod(id)?.network||'',currency:getMethod(id)?.currency||'',minDeposit:Number($('payMinDeposit').value||0),minWithdraw:Number($('payMinWithdraw').value||0),address:id==='usdt'?MANUAL_USDT_DEPOSIT_ADDRESS:$('payAddress').value.trim(),...(id==='usdt'?{currency:'USDT',network:'TRC20'}:{}),qrUrl:$('payQrUrl').value.trim(),details:$('payDetails').value.trim(),updatedAt:Date.now(),updatedBy:currentUser.email,order:(getMethod(id)?.order||methods.length+1)};await set(ref(db,'payment_methods/'+id),data);await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_saved',adminEmail:currentUser.email,createdAt:Date.now(),note:'حفظ طريقة دفع '+data.name});toast('تم حفظ طريقة الدفع');fillPaymentForm(data)}
     async function adminTogglePaymentMethod(id){if(!isAdminUser())return toast('للأدمن فقط');const m=getMethod(id);if(!m)return;await update(ref(db,'payment_methods/'+id),{active:!(m.active!==false&&m.enabled!==false),enabled:!(m.active!==false&&m.enabled!==false),updatedAt:Date.now(),updatedBy:currentUser.email});await set(ref(db,'finance_audit/'+Date.now()),{action:'payment_method_toggle',adminEmail:currentUser.email,createdAt:Date.now(),note:((m.active!==false)?'إيقاف ':'تفعيل ')+(m.name||id)});toast((m.active!==false)?'تم إيقاف الطريقة':'تم تفعيل الطريقة')}
     async function seedPaymentMethods(showToast=true){if(!isAdminUser())return;const updates={};defaultMethods.forEach((m,i)=>updates['payment_methods/'+m.id]={...m,order:i+1,updatedAt:Date.now(),updatedBy:currentUser.email});await update(ref(db),updates);if(showToast)toast('تم استرجاع طرق الدفع الافتراضية')}
 
@@ -6108,6 +6108,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     }
   }
   function applyLanguage(lang,full){
+    if(window.ADNOR_ENGLISH_UI_ACTIVE && lang!=='tr')return;
     if(window.ADNOR_BROWSER_TRANSLATED?.())return;
     if(running) return;
     running=true;
@@ -6257,6 +6258,7 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
     return document.querySelector('.royal-dialog-layer,.adnor-v97-layer,.modal.show,.drawer.show,.page.active') || document.querySelector('.page.active') || document.body || document.documentElement;
   }
   function apply(full){
+    if(window.ADNOR_ENGLISH_UI_ACTIVE && lang()!=='tr')return;
     if(window.ADNOR_BROWSER_TRANSLATED?.())return;
     if(runLock) return;
     runLock=true;
@@ -7184,5 +7186,11 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
  });
 })();
 </script>
+<style id="adnor-ticker-motion">
+#appWrap:not(.admin-layout) .v61-top-ticker.site-alert{direction:ltr!important;overflow:hidden!important}
+#appWrap:not(.admin-layout) .v104-ticker-track,#appWrap:not(.admin-layout) .v104-ticker-track.v144-gold-track{direction:ltr!important;padding-left:100vw!important;padding-right:34px!important;animation:adnorTickerLeft 81.82s linear infinite!important}
+@keyframes adnorTickerLeft{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#appWrap:not(.admin-layout) .v104-ticker-track{animation:none!important;padding-left:0!important}}
+</style>
 </body>
 </html>

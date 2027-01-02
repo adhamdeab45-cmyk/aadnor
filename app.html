@@ -739,10 +739,10 @@
     animation:v105TickerMove 34s linear infinite!important;
     will-change:transform!important;
   }
-  /* V116: true reverse for the visible official ticker — moves left to right */
+  /* Move the official ticker from right to left in every language. */
   @keyframes v105TickerMove{
-    0%{transform:translateX(-100%)}
-    100%{transform:translateX(0)}
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-100%)}
   }
 
   /* 2) Header: balance becomes a small capsule beside the bell and before ADNOR. */
@@ -6416,8 +6416,10 @@ function listenV94GameCenter(){if(v94GamesUnsub)try{v94GamesUnsub()}catch(e){};v
   #appWrap:not(.admin-layout) .v104-ticker-track,
   #appWrap:not(.admin-layout) .v104-ticker-track.v144-gold-track,
   .v104-ticker-track.v144-gold-track{
-    animation-duration:90s!important;
+    animation-duration:81.82s!important;
   }
+  #appWrap:not(.admin-layout) .v104-ticker-track{direction:ltr!important}
+  html[lang="ar"] #appWrap:not(.admin-layout) .v104-ticker-track{direction:rtl!important}
   #appWrap:not(.admin-layout) .v61-top-ticker.site-alert{
     min-height:54px!important;
   }

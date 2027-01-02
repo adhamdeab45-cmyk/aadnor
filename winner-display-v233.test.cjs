@@ -29,7 +29,10 @@ vm.createContext(tickerVm);vm.runInContext(ticker+'\nglobalThis.makeTicker=v144T
 const html=tickerVm.makeTicker();
 assert.equal((html.match(/LATEST ONLY/g)||[]).length,1);
 assert.equal((html.match(/<b>/g)||[]).length,1,'ticker should contain one winner item');
-assert.match(app,/animation-duration:90s!important/);
+const tickerStyle=app.slice(app.indexOf('<style id="adnor-ticker-motion">'));
+assert.match(tickerStyle,/animation:adnorTickerRight 68\.18s linear infinite!important/);
+assert.match(tickerStyle,/@keyframes adnorTickerRight\{from\{transform:translateX\(-100%\)\}to\{transform:translateX\(0\)\}\}/);
+assert.match(tickerStyle,/prefers-reduced-motion:reduce/);
 assert.match(app,/v108Results\.published=\{\.\.\.results\}/);
 assert.doesNotMatch(app,/v108Results\.published=\{\.\.\.\(v108Results\.published/);
 console.log('V228 winners OK: newest current result wins, history is excluded, hidden stale rows stay hidden, and ticker shows one winner.');

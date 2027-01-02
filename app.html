@@ -1672,14 +1672,26 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <button class="wallet-tab" data-wallet="history"><i>📜</i><b>السجل</b></button>
 </div>
 <div class="wallet-panel v68-wallet-panel v69-wallet-panel" id="wallet-deposit">
+<section class="manual-deposit-card deposit-method-picker" id="depositMethodPicker">
+ <h4>اختر طريقة الإيداع</h4>
+ <p>الطرق المفعّلة من الإدارة</p>
+ <div id="depositMethodChoices" aria-live="polite">جارٍ تحميل الطرق…</div>
+</section>
 <div class="manual-deposit-card" id="manualDepositCard">
- <div class="manual-deposit-head"><i>₮</i><div><h4>إيداع يدوي عبر USDT</h4><p>انسخ عنوان الاستلام، أرسل المبلغ على الشبكة الموضحة، ثم أدخل المبلغ الذي أرسلته وأرسل الطلب للمراجعة.</p></div></div>
- <div id="depositBonusPanel" hidden style="padding:14px;border:1px solid #b89445;border-radius:12px;margin:10px 0;direction:rtl">
- <strong>🎁 بونص الإيداع</strong><p>اختر مربع البونص لتفعيله على طلبك.</p>
+ <div class="manual-deposit-head"><i>💳</i><div><h4>تفاصيل الإيداع</h4><p>حوّل المبلغ إلى بيانات الاستلام الموضحة، ثم أرسل الطلب للمراجعة.</p></div></div>
+ <details id="depositBonusPanel" hidden style="padding:14px;border:1px solid #b89445;border-radius:12px;margin:10px 0">
+ <summary>🎁 اختيار بونص الإيداع</summary><p>اختر مربع البونص لتفعيله على طلبك.</p>
  <div id="depositBonusOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
  <input id="depositBonusChoice" type="hidden" value="0"/>
  <p id="depositBonusHint" aria-live="polite"></p>
-</div>
+</details>
+ <details class="deposit-promo-panel"><summary>🎟️ رمز ترويجي</summary>
+ <p>الرمز الترويجي يمنح المكافأة المحددة له بشكل مستقل عن طلب الإيداع.</p>
+ <label for="depositPromoCode">الرمز</label>
+ <input id="depositPromoCode" maxlength="60" autocomplete="off"/>
+ <button type="button" class="gold-btn" id="depositPromoRedeem">تفعيل الرمز</button>
+ <p id="depositPromoStatus" role="status"></p>
+ </details>
 <div class="v69-address-card" id="manualDepositMethod"><div class="v69-no-address">جارٍ تحميل عنوان الاستلام…</div></div>
  <div class="fields v68-wallet-fields v69-wallet-fields">
   <div class="field-wrap"><label>المبلغ الذي أرسلته بالدولار</label><div class="field"><span class="ico">💵</span><input id="depositAmount" min="0.01" step="0.01" placeholder="مثال: 10" type="number"/></div></div>
@@ -3045,6 +3057,7 @@ function setCurrentPrize(type){
       setAgentContactLink('depositAgentTelegramLink',telegram,'🔵 Telegram');
       setAgentContactLink('withdrawAgentTelegramLink',telegram,'🔵 Telegram');
     }
+    let selectedDepositMethodId="";
     let adnorPaymentMethodsLoaded=false;
     function listenPaymentMethods(){onValue(ref(db,'payment_methods'),snap=>{
       const val=snap.val()||{};adminState.paymentMethods=val;
@@ -3378,16 +3391,58 @@ function setCurrentPrize(type){
         img.src=url;
       });
     }
-    function manualDepositMethod(){
-  if(!adnorPaymentMethodsLoaded)return null;
-  return methods.find(m=>{
-    const identity=[m.id,m.name,m.currency,m.network].join(' ').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const tron=identity.includes('trc20')||String(m.id).toLowerCase()==='usdt';
-    return identity.includes('usdt')&&tron&&methodAllowed(m,'deposit')&&m.enabled!==false;
-  })||null;
+    function availableDepositMethods(){
+  if(!adnorPaymentMethodsLoaded)return [];
+  return methods.filter(m=>methodAllowed(m,'deposit')&&manualDepositAddressIsConfigured(m));
 }
-function manualDepositAddressIsConfigured(method){const address=String(method?.address||method?.account||'').trim();return !!address&&!address.includes('...')&&!/(?:placeholder|ضع\s|يضاف|يُضاف|غير\s*مضاف|from\s+admin)/i.test(address)}
-function renderManualDepositMethod(){const box=$('manualDepositMethod'),button=$('sendDepositBtn');if(!box)return;const method=manualDepositMethod();if(!method){box.innerHTML='<div class="v69-no-address">لا توجد طريقة USDT مفعّلة للإيداع حاليًا. أضف طريقة USDT من لوحة الإدارة.</div>';if(button)button.disabled=true;return}if(!manualDepositAddressIsConfigured(method)){box.innerHTML='<div class="v69-no-address">عنوان الاستلام غير مضاف أو غير صالح بعد. أرسل عنوان المحفظة والشبكة لإضافتهما من لوحة الإدارة.</div>';if(button)button.disabled=true;return}const address=String(method.address||method.account||'').trim(),network=String(method.network||method.chain||method.name||'USDT');box.innerHTML='<div class="v69-address-title"><b>'+escapeHtml(method.name||'USDT')+'</b><span>إيداع يدوي</span></div><div class="finance-mini-grid"><div class="finance-pill"><b>الشبكة</b>'+escapeHtml(network)+'</div><div class="finance-pill"><b>الحد الأدنى</b>'+money(Number(method.minDeposit||0))+'</div></div><div class="copy-line"><code>'+escapeHtml(address)+'</code><button class="copy-btn" data-copy="'+escapeHtml(address)+'" onclick="copyText(this.dataset.copy)">نسخ العنوان</button></div>';const amount=$('depositAmount');if(amount)amount.min=String(Number(method.minDeposit||0.01));if(button)button.disabled=false}
+function manualDepositAddressIsConfigured(method){
+  const address=String(method?.address||method?.account||'').trim();
+  return !!address&&!address.includes('...')&&!/(?:placeholder|ضع\s|يضاف|يُضاف|غير\s*مضاف|from\s+admin)/i.test(address);
+}
+function manualDepositMethod(){return availableDepositMethods().find(m=>m.id===selectedDepositMethodId)||null;}
+function renderManualDepositMethod(){
+  const box=$('manualDepositMethod'),button=$('sendDepositBtn'),picker=$('depositMethodChoices'),card=$('manualDepositCard');
+  if(!box||!picker||!card)return;
+  const list=availableDepositMethods(),method=manualDepositMethod();
+  picker.replaceChildren();
+  if(!list.length){
+    picker.textContent=adnorPaymentMethodsLoaded?'لا توجد طرق إيداع مجهّزة حالياً.':'جارٍ تحميل الطرق…';
+  }else{
+    const groups=new Map();
+    for(const m of list){
+      const category=String(m.category||'').toLowerCase()+' '+String(m.name).toLowerCase();
+      const label=/crypto|usdt|trc|عملة/.test(category)?'العملات الرقمية':/bank|بنك|بنكي/.test(category)?'البنوك':'طرق أخرى';
+      if(!groups.has(label))groups.set(label,[]);
+      groups.get(label).push(m);
+    }
+    for(const [label,items] of groups){
+      const group=document.createElement('div'),title=document.createElement('h5'),grid=document.createElement('div');
+      title.textContent=label;grid.className='deposit-method-grid';group.append(title,grid);
+      for(const m of items){
+        const choice=document.createElement('button');choice.type='button';choice.className='deposit-method-option';
+        choice.setAttribute('aria-pressed',String(m.id===selectedDepositMethodId));
+        const name=document.createElement('strong'),min=document.createElement('small');
+        name.dataset.userContent='';name.textContent=m.name||m.id;min.textContent='الحد الأدنى: '+money(Number(m.minDeposit||0));
+        choice.append(name,min);
+        choice.onclick=()=>{selectedDepositMethodId=m.id;renderManualDepositMethod();$('depositAmount')?.focus();};
+        grid.append(choice);
+      }
+      picker.append(group);
+    }
+  }
+  card.hidden=!method;
+  if(button)button.disabled=!method;
+  if(!method){box.replaceChildren();return;}
+  const address=String(method.address||method.account||'').trim();
+  box.replaceChildren();
+  const title=document.createElement('strong');title.dataset.userContent='';title.textContent=method.name||method.id;
+  const detail=document.createElement('p');detail.dataset.userContent='';detail.textContent=method.details||method.hint||'';
+  const code=document.createElement('code');code.textContent=address;
+  const copy=document.createElement('button');copy.type='button';copy.className='copy-btn';copy.textContent='نسخ بيانات الاستلام';copy.onclick=()=>copyText(address);
+  const min=document.createElement('p');min.textContent='الحد الأدنى: '+money(Number(method.minDeposit||0));
+  box.append(title,detail,min,code,copy);
+  const amount=$('depositAmount');if(amount)amount.min=String(Number(method.minDeposit||0.01));
+}
     $('sendDepositBtn').onclick=async()=>{
  clearDepositStatus();
  const btn=$('sendDepositBtn');
@@ -7083,6 +7138,39 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
+})();
+</script>
+<style id="deposit-method-layout">
+ #wallet-deposit [hidden]{display:none!important}
+ #wallet-deposit .deposit-method-picker{margin-bottom:12px}
+ #depositMethodChoices h5{margin:12px 0 6px;color:inherit}
+ .deposit-method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+ .deposit-method-option{display:grid;gap:5px;text-align:start;padding:12px;border:1px solid #8c7440;border-radius:12px;background:#101d30;color:#fff;cursor:pointer}
+ .deposit-method-option[aria-pressed="true"]{border-color:#f4c765;box-shadow:inset 0 0 0 1px #f4c765}
+ .deposit-method-option small{color:#c5cddd}
+ #wallet-deposit details summary{cursor:pointer;font-weight:700}
+ .deposit-promo-panel{padding:12px;border:1px solid #8c7440;border-radius:12px;margin:10px 0}
+ #manualDepositMethod code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}
+</style>
+<script id="deposit-promo-redeem-script">
+(() => {
+ const button=document.getElementById('depositPromoRedeem');
+ const input=document.getElementById('depositPromoCode');
+ const status=document.getElementById('depositPromoStatus');
+ button.addEventListener('click',async()=>{
+   const code=input.value.trim().toUpperCase();
+   if(!/^[A-Z0-9_-]{3,60}$/.test(code)){status.textContent='أدخل رمزاً ترويجياً صالحاً.';return;}
+   button.disabled=true;status.textContent='جارٍ التحقق من الرمز…';
+   try{
+     const requestId='promo_'+crypto.randomUUID();
+     const response=await window.adnorApiFetch('/promo/redeem',{method:'POST',headers:{'Content-Type':'application/json','X-Request-ID':requestId},body:JSON.stringify({code,requestId})});
+     const data=await response.json();
+     if(!response.ok||!data.ok)throw Error(data.error||'تعذر تفعيل الرمز.');
+     status.textContent=data.duplicate?'تم استخدام هذا الرمز سابقاً.':'تم تفعيل الرمز بنجاح.';
+     input.value='';
+   }catch(error){status.textContent=error.message||'تعذر تفعيل الرمز.';}
+   finally{button.disabled=false;}
+ });
 })();
 </script>
 </body>

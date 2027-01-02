@@ -7198,8 +7198,8 @@ fetch(API+'/leaderboards',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();re
 </script>
 <style id="adnor-ticker-motion">
 #appWrap:not(.admin-layout) .v61-top-ticker.site-alert{direction:ltr!important;overflow:hidden!important}
-#appWrap:not(.admin-layout) .v104-ticker-track,#appWrap:not(.admin-layout) .v104-ticker-track.v144-gold-track{direction:ltr!important;padding-left:100vw!important;padding-right:34px!important;animation:adnorTickerLeft 81.82s linear infinite!important}
-@keyframes adnorTickerLeft{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#appWrap:not(.admin-layout) .v104-ticker-track,#appWrap:not(.admin-layout) .v104-ticker-track.v144-gold-track{direction:ltr!important;padding-left:100vw!important;padding-right:34px!important;flex-shrink:0!important;animation:adnorTickerRight 68.18s linear infinite!important}
+@keyframes adnorTickerRight{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#appWrap:not(.admin-layout) .v104-ticker-track{animation:none!important;padding-left:0!important}}
 </style>
 </body>
